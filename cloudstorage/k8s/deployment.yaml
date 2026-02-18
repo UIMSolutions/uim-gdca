@@ -1,0 +1,54 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: gdc-cloudstorage-service
+  labels:
+    app: gdc-cloudstorage-service
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: gdc-cloudstorage-service
+  template:
+    metadata:
+      labels:
+        app: gdc-cloudstorage-service
+    spec:
+      containers:
+      - name: gdc-cloudstorage-service
+        image: localhost/gdc-cloudstorage-service:0.1.0
+        imagePullPolicy: IfNotPresent
+        ports:
+        - containerPort: 8080
+          name: http
+        resources:
+          requests:
+            cpu: "100m"
+            memory: "128Mi"
+          limits:
+            cpu: "500m"
+            memory: "512Mi"
+        securityContext:
+          allowPrivilegeEscalation: false
+          readOnlyRootFilesystem: true
+          runAsNonRoot: true
+          capabilities:
+            drop:
+            - ALL
+        env:
+        - name: PORT
+          value: "8080"
+        - name: BIND
+          value: "0.0.0.0"
+        readinessProbe:
+          httpGet:
+            path: /healthz
+            port: http
+          initialDelaySeconds: 3
+          periodSeconds: 10
+        livenessProbe:
+          httpGet:
+            path: /healthz
+            port: http
+          initialDelaySeconds: 5
+          periodSeconds: 15

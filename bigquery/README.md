@@ -65,6 +65,19 @@ podman run --rm -p 8080:8080 localhost/gdc-bigquery-service:0.1.0
 ```bash
 kubectl apply -f k8s/deployment.yaml
 kubectl apply -f k8s/service.yaml
+kubectl apply -f k8s/network-policy.yaml
+```
+
+Strict namespace-scoped policy variant (only pods with label `access-gdc-bigquery=true` can call the service):
+
+```bash
+kubectl apply -f k8s/network-policy-strict.yaml
+```
+
+Label an allowed client workload template:
+
+```bash
+kubectl label deployment <CLIENT_DEPLOYMENT> access-gdc-bigquery=true --overwrite
 ```
 
 Port forward for local test:

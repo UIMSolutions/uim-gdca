@@ -1,0 +1,10 @@
+.git
+.dub
+docs
+*.o
+*.obj
+*.a
+*.lib
+*.so
+*.dll
+*.dylib

@@ -1,0 +1,14 @@
+apiVersion: v1
+kind: Service
+metadata:
+  name: gdc-bigquery-service
+  labels:
+    app: gdc-bigquery-service
+spec:
+  type: ClusterIP
+  selector:
+    app: gdc-bigquery-service
+  ports:
+  - name: http
+    port: 8080
+    targetPort: http

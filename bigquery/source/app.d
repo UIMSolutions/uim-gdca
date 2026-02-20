@@ -14,13 +14,7 @@ struct CreateDatasetRequest {
     string location = "EU";
 }
 
-struct DatasetMetadata {
-    string id;
-    string name;
-    string location;
-    string createdAt;
-    string updatedAt;
-}
+
 
 struct CreateTableRequest {
     string datasetId;
@@ -28,14 +22,7 @@ struct CreateTableRequest {
     string schema;
 }
 
-struct TableMetadata {
-    string id;
-    string datasetId;
-    string name;
-    string schema;
-    string createdAt;
-    string updatedAt;
-}
+
 
 struct QueryRequest {
     string sql;
@@ -244,82 +231,7 @@ interface IBigQueryApi {
     QueryJob getJob(string _id) @safe;
 }
 
-class BigQueryApi : IBigQueryApi {
-private:
-    BigQueryStore store;
 
-public:
-    this(BigQueryStore bigQueryStore) @safe {
-        store = bigQueryStore;
-    }
-
-    @method(HTTPMethod.GET)
-    @path("/healthz")
-    Json healthz() @safe {
-        Json payload;
-        payload["status"] = "ok";
-        payload["service"] = "gdc-bigquery-service";
-        return payload;
-    }
-
-    @method(HTTPMethod.POST)
-    @path("/v1/datasets")
-    DatasetMetadata createDataset(CreateDatasetRequest request) @safe {
-        try {
-            return store.createDataset(request);
-        } catch (Exception e) {
-            throw new HTTPStatusException(400, e.msg);
-        }
-    }
-
-    @method(HTTPMethod.GET)
-    @path("/v1/datasets")
-    DatasetMetadata[] listDatasets() @safe {
-        return store.listDatasets();
-    }
-
-    @method(HTTPMethod.POST)
-    @path("/v1/tables")
-    TableMetadata createTable(CreateTableRequest request) @safe {
-        try {
-            return store.createTable(request);
-        } catch (Exception e) {
-            throw new HTTPStatusException(400, e.msg);
-        }
-    }
-
-    @method(HTTPMethod.GET)
-    @path("/v1/tables")
-    TableMetadata[] listTables() @safe {
-        return store.listTables();
-    }
-
-    @method(HTTPMethod.POST)
-    @path("/v1/jobs/query")
-    QueryJob query(QueryRequest request) @safe {
-        try {
-            return store.runQuery(request);
-        } catch (Exception e) {
-            throw new HTTPStatusException(400, e.msg);
-        }
-    }
-
-    @method(HTTPMethod.GET)
-    @path("/v1/jobs")
-    QueryJob[] listJobs() @safe {
-        return store.listJobs();
-    }
-
-    @method(HTTPMethod.GET)
-    @path("/v1/jobs/:id")
-    QueryJob getJob(string _id) @safe {
-        try {
-            return store.getJob(_id);
-        } catch (Exception e) {
-            throw new HTTPStatusException(404, e.msg);
-        }
-    }
-}
 
 string envOrDefault(string key, string fallback) {
     auto value = environment.get(key, fallback);

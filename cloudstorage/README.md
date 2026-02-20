@@ -65,6 +65,28 @@ kubectl apply -f k8s/service.yaml
 kubectl apply -f k8s/network-policy.yaml
 ```
 
+Strict namespace-scoped policy variant (only pods with label `access-gdc-cloudstorage=true` can call the service):
+
+```bash
+kubectl apply -f k8s/network-policy-strict.yaml
+```
+
+Label an allowed client workload template:
+
+```bash
+kubectl label deployment <CLIENT_DEPLOYMENT> access-gdc-cloudstorage=true --overwrite
+```
+
+Kustomize one-command deploy modes:
+
+```bash
+# Baseline policy
+kubectl apply -k k8s/base
+
+# Strict policy
+kubectl apply -k k8s/overlays/strict
+```
+
 Port forward for local test:
 
 ```bash

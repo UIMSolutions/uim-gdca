@@ -12,7 +12,7 @@ public:
     @method(HTTPMethod.GET)
     @path("/healthz")
     Json healthz() @safe {
-        Json payload;
+        Json payload = Json.emptyObject;
         payload["status"] = "ok";
         payload["service"] = "gdc-bigquery-service";
         return payload;

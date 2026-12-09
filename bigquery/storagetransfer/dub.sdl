@@ -1,0 +1,14 @@
+name "storagetransfer"
+description "Minimal GDC-style Storage Transfer Service built with D, vibe.d and uim-framework"
+authors "UI Manufaktur"
+license "Apache-2.0"
+
+targetType "executable"
+targetName "uim-gdc-storagetransfer"
+
+dependency "uim-framework" version="~>26.2.3"
+
+sourcePaths "source"
+
+buildRequirements "allowWarnings" "silenceDeprecations"
+buildOptions "debugInfo"

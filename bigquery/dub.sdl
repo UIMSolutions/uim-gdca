@@ -6,8 +6,8 @@ license "Apache-2.0"
 targetType "executable"
 targetName "gdc-bigquery-service"
 
-dependency "vibe-d" version="~>0.10.2"
-dependency "uim-framework" version="~>26.2.1"
+dependency "vibe-d" version="~>*"
+dependency "uim-framework" version="*"
 
 sourcePaths "source"
 

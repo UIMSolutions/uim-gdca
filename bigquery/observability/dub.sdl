@@ -1,0 +1,14 @@
+name "observability"
+description "Minimal GDC-style observability service built with D, vibe.d and uim-framework"
+authors "UI Manufaktur"
+license "Apache-2.0"
+
+targetType "executable"
+targetName "uim-gdc-observability"
+
+dependency "uim-framework" version="~>26.2.3"
+
+sourcePaths "source"
+
+buildRequirements "allowWarnings" "silenceDeprecations"
+buildOptions "debugInfo"

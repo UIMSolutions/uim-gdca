@@ -1,4 +1,4 @@
-module uim.gdc.bigquery.models.tabke;
+module uim.gdc.bigquery.models.table;
 
 struct TableMetadata {
     string id;

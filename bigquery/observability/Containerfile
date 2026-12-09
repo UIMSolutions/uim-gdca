@@ -1,0 +1,24 @@
+FROM docker.io/dlang2/dmd-ubuntu:latest AS build
+
+WORKDIR /app
+COPY dub.sdl ./
+COPY source ./source
+
+RUN DC=dmd dub build --build=release --compiler=dmd
+
+FROM docker.io/ubuntu:24.04
+
+WORKDIR /opt/uim-gdc-observability
+
+RUN apt-get update \
+    && apt-get install -y --no-install-recommends ca-certificates libssl3 \
+    && rm -rf /var/lib/apt/lists/*
+
+COPY --from=build /app/uim-gdc-observability ./uim-gdc-observability
+
+ENV PORT=8080
+ENV BIND=0.0.0.0
+
+EXPOSE 8080
+
+CMD ["./uim-gdc-observability"]

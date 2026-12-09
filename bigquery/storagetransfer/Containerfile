@@ -1,0 +1,29 @@
+FROM docker.io/ubuntu:24.04 AS build
+
+WORKDIR /app
+
+RUN apt-get update \
+    && apt-get install -y --no-install-recommends build-essential ca-certificates dub ldc \
+    && rm -rf /var/lib/apt/lists/*
+
+COPY dub.sdl ./
+COPY source ./source
+
+RUN DC=ldc2 dub build --build=release --compiler=ldc2
+
+FROM docker.io/ubuntu:24.04
+
+WORKDIR /opt/uim-gdc-storagetransfer
+
+RUN apt-get update \
+    && apt-get install -y --no-install-recommends ca-certificates libssl3 \
+    && rm -rf /var/lib/apt/lists/*
+
+COPY --from=build /app/uim-gdc-storagetransfer ./uim-gdc-storagetransfer
+
+ENV PORT=8080
+ENV BIND=0.0.0.0
+
+EXPOSE 8080
+
+CMD ["./uim-gdc-storagetransfer"]

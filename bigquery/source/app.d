@@ -9,10 +9,7 @@ import std.string : strip, toLower;
 import std.uuid : randomUUID;
 import vibe.vibe;
 
-struct CreateDatasetRequest {
-    string name;
-    string location = "EU";
-}
+
 
 
 
@@ -229,21 +226,6 @@ interface IBigQueryApi {
     @method(HTTPMethod.GET)
     @path("/v1/jobs/:id")
     QueryJob getJob(string _id) @safe;
-}
-
-
-
-string envOrDefault(string key, string fallback) {
-    auto value = environment.get(key, fallback);
-    return value.length == 0 ? fallback : value;
-}
-
-ushort envPort() {
-    try {
-        return to!ushort(envOrDefault("PORT", "8080"));
-    } catch (Exception) {
-        return 8080;
-    }
 }
 
 void main() {

@@ -12,7 +12,7 @@ import uim.gdc.bigquery.application.services.notifier;
 import uim.gdc.bigquery.domain;
 import uim.gdc.bigquery.ports;
 
-class UserManagementService {
+class UserManagementService : IUserManagement {
 private:
     IdentityDirectory directory;
     ISessionStore sessions;

@@ -1,0 +1,24 @@
+<core:FragmentDefinition
+    xmlns="sap.m"
+    xmlns:core="sap.ui.core"
+    xmlns:form="sap.ui.layout.form"
+    xmlns:u="sap.ui.unified">
+    <Dialog title="{i18n>uploadObject}" contentWidth="32rem">
+        <content>
+            <form:SimpleForm editable="true" layout="ResponsiveGridLayout" labelSpanM="3" columnsM="1">
+                <Label text="{i18n>textFile}" />
+                <u:FileUploader width="100%" buttonText="{i18n>choose}" change=".onFileChosen" />
+                <Label text="{i18n>name}" required="true" />
+                <Input value="{dialog>/objectName}" maxLength="1024" />
+                <Label text="{i18n>contentType}" />
+                <Input value="{dialog>/contentType}" maxLength="200" />
+                <Label text="{i18n>content}" />
+                <TextArea value="{dialog>/payload}" rows="8" width="100%" />
+            </form:SimpleForm>
+        </content>
+        <buttons>
+            <Button text="{i18n>save}" type="Emphasized" press=".onSave" />
+            <Button text="{i18n>cancel}" press=".onCloseDialog" />
+        </buttons>
+    </Dialog>
+</core:FragmentDefinition>

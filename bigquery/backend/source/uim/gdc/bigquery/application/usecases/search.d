@@ -14,7 +14,7 @@ import uim.gdc.bigquery.domain;
 import uim.gdc.bigquery.ports;
 
 /// Central search over everything the caller may read in their tenant.
-class SearchService {
+class SearchService : ISearch {
 private:
     enum minQueryLength = 2;
     enum maxHitsPerType = 20;

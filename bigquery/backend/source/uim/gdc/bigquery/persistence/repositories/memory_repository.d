@@ -10,6 +10,11 @@ private:
     T[string][string] partitions;
 
 public:
+    bool contains(string partition, string id) @safe {
+        auto entities = partition in partitions;
+        return entities !is null && (id in *entities) !is null;
+    }
+
     T get(string partition, string id) @safe {
         if (auto entities = partition in partitions) {
             if (auto entity = id in *entities) {

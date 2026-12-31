@@ -13,7 +13,7 @@ import uim.gdc.bigquery.domain;
 import uim.gdc.bigquery.ports;
 
 /// Datasets and their tables.
-class CatalogService {
+class CatalogService : ICatalog {
 private:
     enum maxSchemaLength = 100_000;
 

@@ -5,7 +5,10 @@ metadata:
   labels:
     app: gdc-bigquery-service
 spec:
+  # One process owns the data (also in a database) and the sessions: do not scale or roll.
   replicas: 1
+  strategy:
+    type: Recreate
   selector:
     matchLabels:
       app: gdc-bigquery-service
@@ -14,9 +17,17 @@ spec:
       labels:
         app: gdc-bigquery-service
     spec:
+      securityContext:
+        runAsUser: 10001
+        runAsGroup: 10001
+        fsGroup: 10001
+      volumes:
+      - name: data
+        persistentVolumeClaim:
+          claimName: gdc-bigquery-service
       containers:
       - name: gdc-bigquery-service
-        image: localhost/gdc-bigquery-service:0.1.0
+        image: localhost/gdc-bigquery-service:0.3.0
         imagePullPolicy: IfNotPresent
         ports:
         - containerPort: 8080
@@ -40,6 +51,31 @@ spec:
           value: "8080"
         - name: BIND
           value: "0.0.0.0"
+        # file (on the volume), mongodb or postgres. A database needs its URL in the secret.
+        - name: STORAGE
+          value: "file"
+        - name: POSTGRES_URL
+          valueFrom:
+            secretKeyRef:
+              name: gdc-bigquery-service
+              key: postgres-url
+              optional: true
+        - name: MONGODB_URL
+          valueFrom:
+            secretKeyRef:
+              name: gdc-bigquery-service
+              key: mongodb-url
+              optional: true
+        # Only used on the first start. Without the secret, a random password is written to the log.
+        - name: ADMIN_PASSWORD
+          valueFrom:
+            secretKeyRef:
+              name: gdc-bigquery-service
+              key: admin-password
+              optional: true
+        volumeMounts:
+        - name: data
+          mountPath: /var/lib/gdc-bigquery-service
         readinessProbe:
           httpGet:
             path: /healthz

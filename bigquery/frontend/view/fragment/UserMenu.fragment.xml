@@ -6,9 +6,9 @@
             visible="{session>/ready}" press=".onUserMenuNavigate" />
         <MenuItem key="settings" text="{i18n>settings}" icon="sap-icon://action-settings"
             visible="{session>/ready}" press=".onUserMenuNavigate" />
-        <MenuItem text="{i18n>language}" icon="sap-icon://globe">
-            <MenuItem key="en" text="English" press=".onLanguage" />
-            <MenuItem key="de" text="Deutsch" press=".onLanguage" />
+        <MenuItem text="{i18n>language}" icon="sap-icon://globe"
+            items="{path: 'languages>/', templateShareable: false}">
+            <MenuItem key="{languages>code}" text="{languages>name}" press=".onLanguage" />
         </MenuItem>
         <MenuItem key="password" text="{i18n>changePassword}" icon="sap-icon://key"
             visible="{session>/ready}" press=".onUserMenuNavigate" />

@@ -1,15 +1,25 @@
 name "gdc-cloudstorage-service"
-description "Minimal GDC-style Cloud Storage service built with D, vibe.d and uim-framework"
+description "Multi-tenant GDC-style Cloud Storage service built with D, vibe.d and uim-framework"
 authors "UI Manufaktur"
 license "Apache-2.0"
 
-targetType "executable"
-targetName "gdc-cloudstorage-service"
-
-dependency "vibe-d" version="~>0.10.2"
-dependency "uim-framework" version="~>26.2.1"
-
-sourcePaths "source"
+dependency "vibe-d" version="~>0.10.7"
+dependency "uim-foundation" version="~>0.3.0"
+dependency "uim-framework" version="~>26.12.4"
+dependency "openssl" version="~>3.4"
 
 buildRequirements "allowWarnings" "silenceDeprecations"
 buildOptions "debugInfo"
+
+configuration "application" {
+    targetType "executable"
+    targetName "gdc-cloudstorage-service"
+    mainSourceFile "source/app.d"
+}
+
+configuration "unittest" {
+    targetType "library"
+    targetName "gdc-cloudstorage-service-tests"
+    sourcePaths "source" "tests"
+    excludedSourceFiles "source/app.d"
+}

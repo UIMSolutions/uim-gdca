@@ -1,0 +1,44 @@
+include messages
+.d-flex.align-items-center.mb-4.gap-2
+	h1.page-title.mb-0.me-auto #{page.t("roles")}
+	- if (page.can("role.manage"))
+		button.btn.btn-primary(type="button", hx-get="/roles/new", hx-target="#editor")
+			svg.icon(aria-hidden="true")
+				use(href="/vendor/icons.svg#add")
+			| #{page.t("createRole")}
+#editor
+.card
+	.table-responsive
+		table.table.table-vcenter.card-table
+			thead
+				tr
+					th #{page.t("permissions")}
+					- foreach (role; roles)
+						th.text-center.app-plain(scope="col", title=page.roleDescription(role)) #{page.roleName(role.name)}
+			tbody
+				- foreach (permission; permissions)
+					tr
+						th.app-plain(scope="row") #{page.t("permission." ~ permission)}
+						- foreach (role; roles)
+							td.text-center
+								- bool granted; foreach (id; role.permissions) { if (id == permission) granted = true; }
+								- if (granted)
+									svg.icon.text-green(role="img", aria-label=page.t("granted"))
+										use(href="/vendor/icons.svg#check")
+								- else
+									span.text-secondary(aria-label=page.t("notGranted")) –
+			- if (page.can("role.manage"))
+				tfoot
+					tr
+						th.app-plain(scope="row") #{page.t("actions")}
+						- foreach (role; roles)
+							td.text-center.text-nowrap
+								- if (role.builtIn)
+									span.badge.bg-secondary-lt #{page.t("builtIn")}
+								- else
+									button.btn.btn-icon.btn-ghost-secondary(type="button", hx-get="/roles/#{role.id}/edit", hx-target="#editor", aria-label=page.t("edit") ~ ": " ~ role.name, title=page.t("edit"))
+										svg.icon(aria-hidden="true")
+											use(href="/vendor/icons.svg#edit")
+									button.btn.btn-icon.btn-ghost-danger(type="button", hx-delete="/roles/#{role.id}", hx-target="#content", hx-confirm=page.t("confirmDelete", role.name), aria-label=page.t("delete") ~ ": " ~ role.name, title=page.t("delete"))
+										svg.icon(aria-hidden="true")
+											use(href="/vendor/icons.svg#delete")

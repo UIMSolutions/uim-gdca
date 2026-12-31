@@ -1,0 +1,2 @@
+include notifications_list
+span#unread.badge.badge-notification.bg-red.text-red-fg(hx-swap-oob="true") #{page.unread}

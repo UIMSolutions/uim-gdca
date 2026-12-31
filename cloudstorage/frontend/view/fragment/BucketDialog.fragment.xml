@@ -1,0 +1,26 @@
+<core:FragmentDefinition
+    xmlns="sap.m"
+    xmlns:core="sap.ui.core"
+    xmlns:form="sap.ui.layout.form">
+    <Dialog title="{i18n>createBucket}" contentWidth="32rem">
+        <content>
+            <form:SimpleForm editable="true" layout="ResponsiveGridLayout" labelSpanM="3" columnsM="1">
+                <Label text="{i18n>name}" required="true" />
+                <Input value="{dialog>/name}" maxLength="200" />
+                <Label text="{i18n>location}" />
+                <Input value="{dialog>/location}" maxLength="200" />
+                <Label text="{i18n>storageClass}" />
+                <Select selectedKey="{dialog>/storageClass}">
+                    <core:Item key="STANDARD" text="STANDARD" />
+                    <core:Item key="NEARLINE" text="NEARLINE" />
+                    <core:Item key="COLDLINE" text="COLDLINE" />
+                    <core:Item key="ARCHIVE" text="ARCHIVE" />
+                </Select>
+            </form:SimpleForm>
+        </content>
+        <buttons>
+            <Button text="{i18n>save}" type="Emphasized" press=".onSave" />
+            <Button text="{i18n>cancel}" press=".onCloseDialog" />
+        </buttons>
+    </Dialog>
+</core:FragmentDefinition>

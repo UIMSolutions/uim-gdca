@@ -6,7 +6,9 @@ license "Apache-2.0"
 targetType "executable"
 targetName "uim-gdc-observability"
 
-dependency "uim-framework" version="~>26.2.3"
+dependency "uim-foundation" version="~>0.3.0"
+dependency "uim-foundation" version="~>0.3.0"  
+dependency "uim-framework" version="~>26.12.4"
 
 sourcePaths "source"
 

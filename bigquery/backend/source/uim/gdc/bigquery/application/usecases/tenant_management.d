@@ -9,17 +9,19 @@ import uim.gdc.bigquery.domain;
 import uim.gdc.bigquery.ports;
 
 /// Provisions and suspends tenants. Reserved for the system tenant.
-class TenantManagementService {
+class TenantManagementService : ITenantManagement {
 private:
     IdentityDirectory directory;
     IPasswordHasher hasher;
     Notifier notifier;
     IClock clock;
     IIdentifierGenerator identifiers;
+    /// Names of tenants that are being created, which can take a while.
+    bool[string] reservedNames;
 
     void requireUniqueName(string name) @safe {
         Tenant existing;
-        if (directory.findTenantByName(name, existing)) {
+        if (name in reservedNames || directory.findTenantByName(name, existing)) {
             throw new ConflictException("tenant_exists", "tenant already exists");
         }
     }
@@ -43,8 +45,9 @@ private:
         string language) @safe {
         checkPassword(adminPassword, adminUsername);
         requireUniqueName(name);
+        reservedNames[name] = true;
+        scope (exit) reservedNames.remove(name);
         auto passwordHash = hasher.hash(adminPassword);
-        requireUniqueName(name);
 
         auto now = clock.nowIso8601();
         auto tenant = Tenant(id, name, displayName, true, now, now);

@@ -1,275 +1,82 @@
 module app;
 
-import std.array : array;
-import std.conv : to;
-import std.datetime.systime : Clock;
-import std.exception : enforce;
+import std.path : buildPath;
 import std.process : environment;
-import std.string : toLower;
-import std.uuid : randomUUID;
-import vibe.vibe;
 
-struct CreateBucketRequest {
-    string name;
-    string location = "EU";
-    string storageClass = "STANDARD";
-}
+import vibe.core.core : runApplication, runTask;
+import vibe.core.log : logInfo, logWarn;
+import vibe.http.router : URLRouter;
+import vibe.http.server : HTTPServerErrorInfo, HTTPServerRequest, HTTPServerResponse, HTTPServerSettings, listenHTTP;
 
-struct BucketMetadata {
-    string id;
-    string name;
-    string location;
-    string storageClass;
-    string createdAt;
-    string updatedAt;
-}
+import uim.gdc.cloudstorage;
 
-struct UploadObjectRequest {
-    string objectName;
-    string contentType = "application/octet-stream";
-    string payload;
-}
-
-struct StorageObject {
-    string id;
-    string bucketId;
-    string name;
-    string contentType;
-    string etag;
-    ulong size;
-    string payload;
-    string createdAt;
-    string updatedAt;
-}
-
-class CloudStorageStore {
-private:
-    BucketMetadata[string] buckets;
-    StorageObject[string] objects;
-
-    static string nowIso8601() @safe {
-        return Clock.currTime().toISOExtString();
-    }
-
-public:
-    BucketMetadata createBucket(CreateBucketRequest request) @safe {
-        enforce(request.name.length > 0, "name is required");
-
-        foreach (bucket; buckets.byValue) {
-            enforce(bucket.name.toLower() != request.name.toLower(), "bucket already exists");
-        }
-
-        auto item = BucketMetadata(
-            randomUUID().toString(),
-            request.name,
-            request.location.length > 0 ? request.location.toUpper() : "EU",
-            request.storageClass.length > 0 ? request.storageClass.toUpper() : "STANDARD",
-            nowIso8601(),
-            nowIso8601()
-        );
-
-        buckets[item.id] = item;
-        return item;
-    }
-
-    BucketMetadata[] listBuckets() @safe {
-        return buckets.byValue.array;
-    }
-
-    StorageObject uploadObject(string bucketId, UploadObjectRequest request) @safe {
-        enforce(bucketId.length > 0, "bucketId is required");
-        enforce(bucketId in buckets, "bucket not found");
-        enforce(request.objectName.length > 0, "objectName is required");
-
-        foreach (obj; objects.byValue) {
-            if (obj.bucketId == bucketId && obj.name.toLower() == request.objectName.toLower()) {
-                enforce(false, "object already exists in bucket");
-            }
-        }
-
-        auto payload = request.payload;
-        auto size = cast(ulong)payload.length;
-
-        auto item = StorageObject(
-            randomUUID().toString(),
-            bucketId,
-            request.objectName,
-            request.contentType.length > 0 ? request.contentType : "application/octet-stream",
-            randomUUID().toString(),
-            size,
-            payload,
-            nowIso8601(),
-            nowIso8601()
-        );
-
-        objects[item.id] = item;
-        return item;
-    }
-
-    StorageObject[] listObjects(string bucketId) @safe {
-        enforce(bucketId.length > 0, "bucketId is required");
-        enforce(bucketId in buckets, "bucket not found");
-
-        StorageObject[] result;
-        foreach (obj; objects.byValue) {
-            if (obj.bucketId == bucketId) {
-                result ~= obj;
-            }
-        }
-
-        return result;
-    }
-
-    StorageObject getObject(string bucketId, string objectId) @safe {
-        enforce(bucketId.length > 0, "bucketId is required");
-        enforce(objectId.length > 0, "object id is required");
-        enforce(bucketId in buckets, "bucket not found");
-        enforce(objectId in objects, "object not found");
-
-        auto obj = objects[objectId];
-        enforce(obj.bucketId == bucketId, "object not found in bucket");
-        return obj;
-    }
-
-    Json deleteObject(string bucketId, string objectId) @safe {
-        auto obj = getObject(bucketId, objectId);
-        objects.remove(obj.id);
-
-        Json response;
-        response["status"] = "deleted";
-        response["bucketId"] = bucketId;
-        response["objectId"] = objectId;
-        return response;
-    }
-}
-
-interface ICloudStorageApi {
-    @method(HTTPMethod.GET)
-    @path("/healthz")
-    Json healthz() @safe;
-
-    @method(HTTPMethod.POST)
-    @path("/v1/buckets")
-    BucketMetadata createBucket(CreateBucketRequest request) @safe;
-
-    @method(HTTPMethod.GET)
-    @path("/v1/buckets")
-    BucketMetadata[] listBuckets() @safe;
-
-    @method(HTTPMethod.POST)
-    @path("/v1/buckets/:id/objects")
-    StorageObject uploadObject(string _id, UploadObjectRequest request) @safe;
-
-    @method(HTTPMethod.GET)
-    @path("/v1/buckets/:id/objects")
-    StorageObject[] listObjects(string _id) @safe;
-
-    @method(HTTPMethod.GET)
-    @path("/v1/buckets/:id/objects/:objectId")
-    StorageObject getObject(string _id, string _objectId) @safe;
-
-    @method(HTTPMethod.DELETE)
-    @path("/v1/buckets/:id/objects/:objectId")
-    Json deleteObject(string _id, string _objectId) @safe;
-}
-
-class CloudStorageApi : ICloudStorageApi {
-private:
-    CloudStorageStore store;
-
-public:
-    this(CloudStorageStore cloudStorageStore) @safe {
-        store = cloudStorageStore;
-    }
-
-    @method(HTTPMethod.GET)
-    @path("/healthz")
-    Json healthz() @safe {
-        Json payload;
-        payload["status"] = "ok";
-        payload["service"] = "gdc-cloudstorage-service";
-        return payload;
-    }
-
-    @method(HTTPMethod.POST)
-    @path("/v1/buckets")
-    BucketMetadata createBucket(CreateBucketRequest request) @safe {
-        try {
-            return store.createBucket(request);
-        } catch (Exception e) {
-            throw new HTTPStatusException(400, e.msg);
-        }
-    }
-
-    @method(HTTPMethod.GET)
-    @path("/v1/buckets")
-    BucketMetadata[] listBuckets() @safe {
-        return store.listBuckets();
-    }
-
-    @method(HTTPMethod.POST)
-    @path("/v1/buckets/:id/objects")
-    StorageObject uploadObject(string _id, UploadObjectRequest request) @safe {
-        try {
-            return store.uploadObject(_id, request);
-        } catch (Exception e) {
-            throw new HTTPStatusException(400, e.msg);
-        }
-    }
-
-    @method(HTTPMethod.GET)
-    @path("/v1/buckets/:id/objects")
-    StorageObject[] listObjects(string _id) @safe {
-        try {
-            return store.listObjects(_id);
-        } catch (Exception e) {
-            throw new HTTPStatusException(404, e.msg);
-        }
-    }
-
-    @method(HTTPMethod.GET)
-    @path("/v1/buckets/:id/objects/:objectId")
-    StorageObject getObject(string _id, string _objectId) @safe {
-        try {
-            return store.getObject(_id, _objectId);
-        } catch (Exception e) {
-            throw new HTTPStatusException(404, e.msg);
-        }
-    }
-
-    @method(HTTPMethod.DELETE)
-    @path("/v1/buckets/:id/objects/:objectId")
-    Json deleteObject(string _id, string _objectId) @safe {
-        try {
-            return store.deleteObject(_id, _objectId);
-        } catch (Exception e) {
-            throw new HTTPStatusException(404, e.msg);
-        }
-    }
-}
-
-string envOrDefault(string key, string fallback) {
-    auto value = environment.get(key, fallback);
-    return value.length == 0 ? fallback : value;
-}
-
-ushort envPort() {
-    try {
-        return to!ushort(envOrDefault("PORT", "8080"));
-    } catch (Exception) {
-        return 8080;
-    }
-}
-
+/// Composition root: the only place that knows both ports and adapters.
 void main() {
-    auto settings = new HTTPServerSettings;
-    settings.port = envPort();
-    settings.bindAddresses = [envOrDefault("BIND", "0.0.0.0")];
+    auto settings = loadSettings();
+
+    IRepository!T repository(T)(string name) {
+        if (settings.dataDir.length == 0) {
+            return new MemoryRepository!T;
+        }
+        return new FileRepository!T(buildPath(settings.dataDir, name));
+    }
+
+    auto clock = new SystemClock;
+    auto identifiers = new UUIDIdentifierGenerator;
+    auto hasher = new Pbkdf2PasswordHasher;
+    auto tokens = new SecureTokenService;
+    auto sessions = new MemorySessionStore;
+    auto buckets = repository!BucketMetadata("buckets");
+    auto objects = repository!StorageObject("objects");
+    auto notifications = repository!Notification("notifications");
+    auto directory = new IdentityDirectory(repository!Tenant("tenants"), repository!User("users"),
+        repository!Role("roles"));
+    auto notifier = new Notifier(notifications, directory, clock, identifiers);
+    auto tenants = new TenantManagementService(directory, hasher, notifier, clock, identifiers);
+
+    if (settings.dataDir.length == 0) {
+        logWarn("DATA_DIR is empty: all data is lost when the service stops");
+    }
+    if (tenants.needsBootstrap) {
+        auto username = environment.get("ADMIN_USERNAME", "admin");
+        auto password = environment.get("ADMIN_PASSWORD", "");
+        auto generated = password.length == 0;
+        if (generated) {
+            password = tokens.createToken()[0 .. 24];
+        }
+        tenants.bootstrap(username, password);
+        logInfo("created tenant 'system' with administrator '%s'", username);
+        if (generated) {
+            logWarn("initial password (shown only once, must be changed at first login): %s", password);
+        }
+    }
 
     auto router = new URLRouter;
-    router.registerRestInterface(new CloudStorageApi(new CloudStorageStore));
+    registerSecurityHeaders(router, settings.ui5Origin);
+    new CloudStorageApi(ApiServices(
+        new AuthenticationService(directory, sessions, hasher, tokens, notifier, clock,
+            settings.sessionHours * 3600L),
+        new ProfileService(directory, clock),
+        new CloudStorageService(buckets, objects, notifier, clock, identifiers),
+        new UserManagementService(directory, sessions, hasher, notifier, clock, identifiers),
+        new RoleManagementService(directory, clock, identifiers),
+        tenants,
+        new NotificationService(notifications),
+        new SearchService(buckets, objects, directory)
+    ), settings.cookieSecure).register(router);
+    if (settings.frontendDir.length > 0) {
+        registerFrontend(router, settings.frontendDir);
+    }
 
-    listenHTTP(settings, router);
-    logInfo("gdc-cloudstorage-service listening on %s:%s", settings.bindAddresses[0], settings.port);
+    auto server = new HTTPServerSettings;
+    server.port = settings.port;
+    server.bindAddresses = [settings.bind];
+    server.maxRequestSize = settings.maxRequestBytes;
+    server.errorPageHandler = (HTTPServerRequest request, HTTPServerResponse response, HTTPServerErrorInfo error) @safe {
+        response.writeJsonBody(["code": error.code == 404 ? "not_found" : "invalid_request",
+            "statusMessage": error.message]);
+    };
+    listenHTTP(server, router);
+    logInfo("gdc-cloudstorage-service listening on %s:%s", settings.bind, settings.port);
     runApplication();
 }

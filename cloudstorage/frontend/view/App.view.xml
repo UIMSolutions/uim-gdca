@@ -1,0 +1,73 @@
+<mvc:View
+    controllerName="uim.gdc.cloudstorage.controller.App"
+    height="100%"
+    xmlns="sap.m" xmlns:mvc="sap.ui.core.mvc" xmlns:core="sap.ui.core"
+    xmlns:f="sap.f"
+    xmlns:tnt="sap.tnt"
+    displayBlock="true">
+    <tnt:ToolPage id="toolPage" sideExpanded="false">
+        <tnt:header>
+            <f:ShellBar
+                id="shellBar"
+                title="{i18n>appTitle}"
+                secondTitle="{session>/tenant/displayName}"
+                visible="{session>/authenticated}"
+                showMenuButton="{session>/ready}"
+                showNotifications="{session>/ready}"
+                notificationsNumber="{= ${notifications>/unread} ? String(${notifications>/unread}) : '' }"
+                menuButtonPressed=".onToggleMenu"
+                homeIconPressed=".onHome"
+                notificationsPressed=".onNotifications"
+                avatarPressed=".onUserMenu">
+                <f:searchManager>
+                    <f:SearchManager
+                        id="search"
+                        visible="{session>/ready}"
+                        placeholder="{i18n>search}"
+                        enableSuggestions="true"
+                        maxLength="100"
+                        suggest=".onSuggest"
+                        search=".onSearch"
+                        suggestionItems="{suggestions>/}">
+                        <f:suggestionItems>
+                            <SuggestionItem
+                                key="{suggestions>key}"
+                                text="{suggestions>title}"
+                                description="{suggestions>subtitle}"
+                                icon="{path: 'suggestions>type', formatter: '.formatter.typeIcon'}" />
+                        </f:suggestionItems>
+                    </f:SearchManager>
+                </f:searchManager>
+                <f:profile>
+                    <Avatar id="avatar" initials="{session>/initials}" tooltip="{i18n>userMenu}" />
+                </f:profile>
+            </f:ShellBar>
+        </tnt:header>
+        <tnt:sideContent>
+            <tnt:SideNavigation
+                id="navigation"
+                visible="{session>/ready}"
+                itemSelect=".onNavigate">
+                <tnt:NavigationList>
+                    <tnt:NavigationListItem key="home" icon="sap-icon://home" text="{i18n>home}" />
+                    <tnt:NavigationListItem key="buckets" icon="sap-icon://folder" text="{i18n>buckets}"
+                        visible="{= !!${session>/can/bucketRead} }" />
+                    <tnt:NavigationListItem key="users" icon="sap-icon://group" text="{i18n>users}"
+                        visible="{= !!${session>/can/userRead} }" />
+                    <tnt:NavigationListItem key="roles" icon="sap-icon://role" text="{i18n>roles}"
+                        visible="{= !!${session>/can/roleRead} }" />
+                    <tnt:NavigationListItem key="tenants" icon="sap-icon://building" text="{i18n>tenants}"
+                        visible="{= !!${session>/can/tenantManage} }" />
+                </tnt:NavigationList>
+                <tnt:fixedItem>
+                    <tnt:NavigationList>
+                        <tnt:NavigationListItem key="help" icon="sap-icon://sys-help" text="{i18n>help}" />
+                    </tnt:NavigationList>
+                </tnt:fixedItem>
+            </tnt:SideNavigation>
+        </tnt:sideContent>
+        <tnt:mainContents>
+            <NavContainer id="pages" />
+        </tnt:mainContents>
+    </tnt:ToolPage>
+</mvc:View>

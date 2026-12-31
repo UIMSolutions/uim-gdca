@@ -1,0 +1,36 @@
+include messages
+h1.page-title.mb-4 #{page.t("query")}
+.alert.alert-info(role="note") #{page.t("simulatedHint")}
+form.card.mb-3(method="post", action="/query", hx-post="/query", hx-target="#content", hx-disabled-elt="find button")
+	.card-body
+		.mb-3
+			label.form-label.required(for="sql") #{page.t("sql")}
+			textarea#sql.form-control.font-monospace(name="sql", rows="6", required, spellcheck="false") #{job.sql}
+		.row.g-3.align-items-end
+			.col-auto
+				label.form-label(for="maxResults") #{page.t("maxResults")}
+				input#maxResults.form-control(type="number", name="maxResults", min="1", max="10000", required, value=job.maxResults)
+			.col-auto
+				label.form-check.mb-2
+					input.form-check-input(type="checkbox", name="useLegacySql", value="1", checked=job.useLegacySql)
+					span.form-check-label #{page.t("useLegacySql")}
+			.col-auto.ms-auto
+				- if (page.can("job.run"))
+					button.btn.btn-primary(type="submit") #{page.t("runQuery")}
+- if (job.id.length > 0)
+	.card
+		.card-header
+			div
+				h2.card-title #{page.t("result")}
+				.card-subtitle #{page.t("resultSummary", page.number(job.totalRows), page.readableSize(job.totalBytesProcessed), page.readableTime(job.createdAt), job.createdBy)}
+		.table-responsive
+			table.table.table-vcenter.card-table
+				thead
+					tr
+						- foreach (column; job.columns)
+							th.app-plain #{column}
+				tbody
+					- foreach (row; job.rows)
+						tr
+							- foreach (cell; row)
+								td.text-break #{cell}

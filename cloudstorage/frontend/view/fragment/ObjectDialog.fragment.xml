@@ -1,0 +1,23 @@
+<core:FragmentDefinition
+    xmlns="sap.m"
+    xmlns:core="sap.ui.core"
+    xmlns:form="sap.ui.layout.form">
+    <Dialog title="{dialog>/name}" contentWidth="40rem">
+        <content>
+            <form:SimpleForm editable="true" layout="ResponsiveGridLayout" labelSpanM="3" columnsM="1">
+                <Label text="{i18n>contentType}" />
+                <Text text="{dialog>/contentType}" />
+                <Label text="{i18n>size}" />
+                <Text text="{parts: ['dialog>/size', 'texts>/revision'], formatter: '.formatter.fileSize'}" />
+                <Label text="{i18n>etag}" />
+                <Text text="{dialog>/etag}" />
+                <Label text="{i18n>content}" />
+                <TextArea value="{dialog>/payload}" rows="12" width="100%" editable="false" />
+            </form:SimpleForm>
+        </content>
+        <buttons>
+            <Button text="{i18n>download}" press=".onDownload" />
+            <Button text="{i18n>close}" press=".onCloseDialog" />
+        </buttons>
+    </Dialog>
+</core:FragmentDefinition>

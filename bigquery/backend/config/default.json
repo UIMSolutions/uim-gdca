@@ -1,0 +1,12 @@
+{
+  "port": 8080,
+  "bind": "127.0.0.1",
+  "storage": "file",
+  "dataDir": "data/store",
+  "publicDir": "public",
+  "frontendDir": "../frontend",
+  "ui5Origin": "https://sdk.openui5.org",
+  "cookieSecure": true,
+  "sessionHours": 8,
+  "maxRequestBytes": 10485760
+}

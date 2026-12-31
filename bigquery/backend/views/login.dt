@@ -1,0 +1,28 @@
+extends layout
+block content
+	- import uim.gdc.bigquery.domain.enumerations.language : supportedLanguages;
+	.app-login
+		.text-center.mb-4
+			img(src="/favicon.svg", alt="", width="56", height="56")
+			h1.mt-3 #{page.t("appTitle")}
+		#alert(aria-live="assertive")
+		form.card.card-md(method="post", action="/login", hx-post="/login", hx-disabled-elt="find button")
+			.card-body
+				p.text-secondary #{page.t("loginHint")}
+				input(type="hidden", name="next", value=destination)
+				.mb-3
+					label.form-label.required(for="tenant") #{page.t("tenant")}
+					input#tenant.form-control(name="tenant", value=tenant, required, maxlength="40", autocomplete="organization", autocapitalize="none")
+				.mb-3
+					label.form-label.required(for="username") #{page.t("username")}
+					input#username.form-control(name="username", required, maxlength="64", autocomplete="username", autocapitalize="none")
+				.mb-3
+					label.form-label.required(for="password") #{page.t("password")}
+					input#password.form-control(type="password", name="password", required, maxlength="128", autocomplete="current-password")
+				button.btn.btn-primary.w-100(type="submit") #{page.t("login")}
+		form.mt-3(action="/login")
+			input(type="hidden", name="next", value=destination)
+			label.form-label(for="lang") #{page.t("language")}
+			select#lang.form-select(name="lang", data-autosubmit)
+				- foreach (language; supportedLanguages)
+					option(value=language.code, lang=language.code, selected=language.code == page.language) #{language.name}

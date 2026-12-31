@@ -1,0 +1,50 @@
+include messages
+.d-flex.align-items-center.mb-4.gap-2
+	h1.page-title.mb-0.me-auto #{page.t("users")}
+	- if (page.can("user.manage"))
+		button.btn.btn-primary(type="button", hx-get="/users/new", hx-target="#editor")
+			svg.icon(aria-hidden="true")
+				use(href="/vendor/icons.svg#add")
+			| #{page.t("createUser")}
+#editor
+.card
+	.card-header
+		input.form-control.app-filter(type="search", data-filter="#rows", placeholder=page.t("filter"), aria-label=page.t("filter"))
+	.table-responsive
+		table.table.table-vcenter.card-table
+			thead
+				tr
+					th #{page.t("username")}
+					th #{page.t("email")}
+					th #{page.t("roles")}
+					th #{page.t("status")}
+					th #{page.t("lastLogin")}
+					th.w-1
+						span.visually-hidden #{page.t("actions")}
+			tbody#rows
+				- foreach (user; users)
+					tr
+						td.text-break
+							div #{user.displayName}
+							.small.text-secondary #{user.username}
+						td.text-break #{user.email}
+						td #{page.roleNames(user, roles)}
+						td
+							- if (user.active)
+								span.badge.bg-green-lt #{page.t("active")}
+							- else
+								span.badge.bg-secondary-lt #{page.t("inactive")}
+						td
+							- if (user.lastLoginAt.length > 0)
+								time(datetime=user.lastLoginAt) #{page.readableTime(user.lastLoginAt)}
+						td.text-nowrap
+							- if (page.can("user.manage"))
+								button.btn.btn-icon.btn-ghost-secondary(type="button", hx-get="/users/#{user.id}/edit", hx-target="#editor", aria-label=page.t("edit") ~ ": " ~ user.username, title=page.t("edit"))
+									svg.icon(aria-hidden="true")
+										use(href="/vendor/icons.svg#edit")
+								button.btn.btn-icon.btn-ghost-secondary(type="button", hx-get="/users/#{user.id}/password", hx-target="#editor", aria-label=page.t("resetPassword") ~ ": " ~ user.username, title=page.t("resetPassword"), disabled=user.id == page.profile.user.id)
+									svg.icon(aria-hidden="true")
+										use(href="/vendor/icons.svg#key")
+								button.btn.btn-icon.btn-ghost-danger(type="button", hx-delete="/users/#{user.id}", hx-target="#content", hx-confirm=page.t("confirmDelete", user.username), aria-label=page.t("delete") ~ ": " ~ user.username, title=page.t("delete"), disabled=user.id == page.profile.user.id)
+									svg.icon(aria-hidden="true")
+										use(href="/vendor/icons.svg#delete")

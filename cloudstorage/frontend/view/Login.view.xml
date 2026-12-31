@@ -1,0 +1,30 @@
+<mvc:View
+    controllerName="uim.gdc.cloudstorage.controller.Login"
+    height="100%"
+    xmlns="sap.m" xmlns:mvc="sap.ui.core.mvc" xmlns:core="sap.ui.core">
+    <Page showHeader="false">
+        <FlexBox class="csLogin" alignItems="Center" justifyContent="Center">
+            <VBox class="csLoginCard sapUiMediumMargin">
+                <Title text="{i18n>appTitle}" titleStyle="H2" level="H1" />
+                <Text text="{i18n>loginHint}" class="sapUiSmallMarginBottom" />
+                <MessageStrip text="{/error}" type="Error" showIcon="true" visible="{= !!${/error} }"
+                    class="sapUiSmallMarginBottom" />
+                <Label text="{i18n>tenant}" labelFor="tenant" required="true" />
+                <Input id="tenant" value="{/tenant}" maxLength="40" submit=".onLogin" />
+                <Label text="{i18n>username}" labelFor="username" required="true" class="sapUiTinyMarginTop" />
+                <Input id="username" value="{/username}" maxLength="64" submit=".onLogin" />
+                <Label text="{i18n>password}" labelFor="password" required="true" class="sapUiTinyMarginTop" />
+                <Input id="password" type="Password" value="{/password}" maxLength="128" submit=".onLogin" />
+                <Button id="login" text="{i18n>login}" type="Emphasized" width="100%" press=".onLogin"
+                    class="sapUiSmallMarginTop" />
+                <HBox alignItems="Center" justifyContent="End" class="sapUiSmallMarginTop">
+                    <Label text="{i18n>language}" labelFor="language" showColon="true" class="sapUiTinyMarginEnd" />
+                    <Select id="language" selectedKey="{/language}" change=".onLanguageChange">
+                        <core:Item key="en" text="English" />
+                        <core:Item key="de" text="Deutsch" />
+                    </Select>
+                </HBox>
+            </VBox>
+        </FlexBox>
+    </Page>
+</mvc:View>

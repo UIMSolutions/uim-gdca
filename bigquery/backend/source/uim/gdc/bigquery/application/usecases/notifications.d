@@ -8,7 +8,7 @@ import uim.gdc.bigquery.domain;
 import uim.gdc.bigquery.ports;
 
 /// The caller's own notifications. Needs no permission.
-class NotificationService {
+class NotificationService : INotifications {
 private:
     IRepository!Notification notifications;
 
@@ -37,7 +37,11 @@ public:
 
     void markAllRead(Principal actor) @safe {
         foreach (notification; notifications.list(partitionOf(actor))) {
-            markRead(actor, notification.id);
+            try {
+                markRead(actor, notification.id);
+            } catch (NotFoundException) {
+                // Removed while the ones before were being stored.
+            }
         }
     }
 

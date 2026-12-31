@@ -1,0 +1,45 @@
+<mvc:View
+    controllerName="uim.gdc.cloudstorage.controller.Settings"
+    height="100%"
+    xmlns="sap.m" xmlns:mvc="sap.ui.core.mvc" xmlns:core="sap.ui.core"
+    xmlns:f="sap.f"
+    xmlns:form="sap.ui.layout.form">
+    <f:DynamicPage headerExpanded="false" showFooter="true">
+        <f:title>
+            <f:DynamicPageTitle>
+                <f:heading>
+                    <Title text="{i18n>settings}" level="H1" />
+                </f:heading>
+            </f:DynamicPageTitle>
+        </f:title>
+        <f:content>
+            <form:SimpleForm editable="true" layout="ResponsiveGridLayout" labelSpanM="3" columnsM="1">
+                <Label text="{i18n>language}" />
+                <Select id="language" selectedKey="{/language}">
+                    <core:Item key="en" text="English" />
+                    <core:Item key="de" text="Deutsch" />
+                </Select>
+                <Label text="{i18n>theme}" />
+                <Select id="theme" selectedKey="{/theme}">
+                    <core:Item key="sap_fiori_3" text="{i18n>theme.sap_fiori_3}" />
+                    <core:Item key="sap_fiori_3_dark" text="{i18n>theme.sap_fiori_3_dark}" />
+                    <core:Item key="sap_horizon" text="{i18n>theme.sap_horizon}" />
+                    <core:Item key="sap_horizon_dark" text="{i18n>theme.sap_horizon_dark}" />
+                    <core:Item key="sap_horizon_hcb" text="{i18n>theme.sap_horizon_hcb}" />
+                    <core:Item key="sap_horizon_hcw" text="{i18n>theme.sap_horizon_hcw}" />
+                </Select>
+                <Label text="{i18n>activityNotifications}" />
+                <VBox>
+                    <Switch id="notificationsEnabled" state="{/notificationsEnabled}" />
+                    <Text text="{i18n>activityNotificationsHint}" />
+                </VBox>
+            </form:SimpleForm>
+        </f:content>
+        <f:footer>
+            <OverflowToolbar>
+                <ToolbarSpacer />
+                <Button id="save" text="{i18n>save}" type="Emphasized" press=".onSave" />
+            </OverflowToolbar>
+        </f:footer>
+    </f:DynamicPage>
+</mvc:View>

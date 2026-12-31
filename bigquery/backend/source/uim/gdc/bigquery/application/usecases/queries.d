@@ -9,11 +9,12 @@ import std.uni : sicmp;
 
 import uim.gdc.bigquery.application.dtos.requests;
 import uim.gdc.bigquery.application.dtos.views;
+import uim.gdc.bigquery.application.services.removal;
 import uim.gdc.bigquery.domain;
 import uim.gdc.bigquery.ports;
 
 /// Runs queries and keeps the most recent ones with their results.
-class QueryService {
+class QueryService : IQueries {
 private:
     enum maxSqlLength = 1024 * 1024;
     enum defaultMaxResults = 100;
@@ -57,7 +58,7 @@ private:
         }
         existing.sort!((a, b) => a.createdAt < b.createdAt);
         foreach (outdated; existing[0 .. $ - (maxJobs - 1)]) {
-            jobs.remove(tenantId, outdated.id);
+            jobs.removeIfPresent(tenantId, outdated.id);
         }
     }
 

@@ -1,0 +1,11 @@
+- import uim.gdc.bigquery.presentation.web.navigation : helpTopicOf;
+aside#aside.app-aside.d-print-none(aria-label=page.t("sidePanel"))
+	- auto topic = helpTopicOf(page.key);
+	section.card.card-sm.mb-3
+		.card-body
+			h2.card-title.mb-2 #{page.t("help." ~ topic ~ ".title")}
+			p.text-secondary.mb-2 #{page.t("help." ~ topic ~ ".text")}
+			a(href="/help") #{page.t("allHelpTopics")}
+	section.card.card-sm
+		#notifications(hx-get="/notifications", hx-trigger="every 60s")
+			include notifications_list

@@ -45,3 +45,10 @@ class TooManyAttemptsException : BigQueryException {
         super("too_many_attempts", "too many failed attempts, try again later");
     }
 }
+
+/// A change could not be stored and was undone. The message is for the log, not for users.
+class StorageException : BigQueryException {
+    this(string message) @safe {
+        super("storage_unavailable", message);
+    }
+}

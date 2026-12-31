@@ -1,0 +1,16 @@
+extends layout
+block content
+	- import uim.gdc.bigquery.presentation.web.navigation : pathOf;
+	h1.page-title.mb-4 #{page.t("searchResults", query, page.number(hits.length))}
+	.card
+		- if (hits.length == 0)
+			.card-body.text-secondary #{page.t("noHits")}
+		.list-group.list-group-flush
+			- foreach (hit; hits)
+				a.list-group-item.list-group-item-action(href=hit.pathOf)
+					.row.align-items-center
+						.col-auto
+							span.badge.bg-blue-lt #{page.t("type." ~ hit.type)}
+						.col.text-truncate
+							div.text-truncate #{hit.type == "role" ? page.roleName(hit.title) : hit.title}
+							.small.text-secondary.text-truncate #{hit.subtitle}

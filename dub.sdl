@@ -11,7 +11,8 @@ targetType "library"
 targetName "uim-clouds"
 
 // External dependencies
-dependency "uim-framework" version="~>26.2.1"
+dependency "uim-foundation" version="~>0.3.0"  
+dependency "uim-framework" version="~>26.12.4"
 
 // Internal Dependencies
 dependency ":aws" version="*"

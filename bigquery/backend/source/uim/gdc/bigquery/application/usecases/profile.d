@@ -8,7 +8,6 @@ import uim.gdc.bigquery.application.services.identity_directory;
 import uim.gdc.bigquery.domain;
 import uim.gdc.bigquery.ports;
 
-private immutable supportedLanguages = ["en", "de"];
 private immutable supportedThemes = [
     "sap_fiori_3", "sap_fiori_3_dark", "sap_horizon", "sap_horizon_dark", "sap_horizon_hcb", "sap_horizon_hcw"
 ];
@@ -26,10 +25,15 @@ ProfileView profileOf(Principal principal, IdentityDirectory directory) @safe {
 }
 
 /// What users can do with their own account. Needs no permission.
-class ProfileService {
+class ProfileService : IProfile {
 private:
     IdentityDirectory directory;
     IClock clock;
+
+    /// The user may have been changed while the request was being received.
+    User current(Principal actor) @safe {
+        return directory.users.get(actor.tenantId, actor.user.id);
+    }
 
     ProfileView store(Principal actor, User user) @safe {
         user.updatedAt = clock.nowIso8601();
@@ -49,20 +53,20 @@ public:
     }
 
     ProfileView updateProfile(Principal actor, UpdateProfileRequest request) @safe {
-        auto user = actor.user;
+        auto user = current(actor);
         user.displayName = requireText(request.displayName, "displayName");
         user.email = limitText(request.email, "email");
         return store(actor, user);
     }
 
     ProfileView updateSettings(Principal actor, UpdateSettingsRequest request) @safe {
-        if (!supportedLanguages.canFind(request.language)) {
-            throw new ValidationException("invalid_language", "language must be en or de");
+        if (!isSupportedLanguage(request.language)) {
+            throw new ValidationException("invalid_language", "unsupported language " ~ request.language);
         }
         if (!supportedThemes.canFind(request.theme)) {
             throw new ValidationException("invalid_theme", "unknown theme");
         }
-        auto user = actor.user;
+        auto user = current(actor);
         user.language = request.language;
         user.theme = request.theme;
         user.notificationsEnabled = request.notificationsEnabled;

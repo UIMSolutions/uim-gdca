@@ -1,0 +1,22 @@
+.card-header
+	h2.card-title #{page.t("notifications")}
+	- if (page.notifications.unread > 0)
+		.card-actions
+			button.btn.btn-sm(type="button", hx-post="/notifications/read-all", hx-target="#notifications") #{page.t("markAllRead")}
+- if (page.notifications.items.length == 0)
+	.card-body.text-secondary #{page.t("noNotifications")}
+.list-group.list-group-flush
+	- foreach (item; page.notifications.items)
+		.list-group-item
+			.row.align-items-start.g-2
+				.col.text-break
+					div(class=(item.read ? "text-secondary" : "fw-bold")) #{page.t("notification." ~ item.type, item.subject, item.actor)}
+					time.text-secondary.small(datetime=item.createdAt) #{page.readableTime(item.createdAt)}
+				.col-auto
+					- if (!item.read)
+						button.btn.btn-icon.btn-sm.btn-ghost-secondary(type="button", hx-post="/notifications/#{item.id}/read", hx-target="#notifications", aria-label=page.t("markRead"), title=page.t("markRead"))
+							svg.icon(aria-hidden="true")
+								use(href="/vendor/icons.svg#check")
+					button.btn.btn-icon.btn-sm.btn-ghost-secondary(type="button", hx-delete="/notifications/#{item.id}", hx-target="#notifications", aria-label=page.t("delete"), title=page.t("delete"))
+						svg.icon(aria-hidden="true")
+							use(href="/vendor/icons.svg#close")

@@ -1,0 +1,22 @@
+extends layout
+block content
+	- import uim.gdc.bigquery.domain.enumerations.language : supportedLanguages;
+	include messages
+	h1.page-title.mb-4 #{page.t("settings")}
+	form.card(method="post", action="/settings", hx-post="/settings", hx-disabled-elt="find button")
+		.card-body
+			.mb-3
+				label.form-label(for="language") #{page.t("language")}
+				select#language.form-select(name="language")
+					- foreach (language; supportedLanguages)
+						option(value=language.code, lang=language.code, selected=language.code == page.language) #{language.name}
+			.mb-3
+				label.form-label(for="theme") #{page.t("theme")}
+				select#theme.form-select(name="theme")
+					- foreach (choice; themes)
+						option(value=choice.id, selected=choice.id == page.profile.settings.theme) #{page.t(choice.textKey)}
+			label.form-check.form-switch.mb-3
+				input.form-check-input(type="checkbox", name="notificationsEnabled", value="1", checked=page.profile.settings.notificationsEnabled)
+				span.form-check-label #{page.t("activityNotifications")}
+				span.form-check-description #{page.t("activityNotificationsHint")}
+			button.btn.btn-primary(type="submit") #{page.t("save")}

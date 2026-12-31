@@ -1,0 +1,35 @@
+- const path = user.id.length > 0 ? "/users/" ~ user.id : "/users";
+form.card.mb-3(method="post", action=path, hx-post=path, hx-target="#content", hx-disabled-elt="find button[type=submit]")
+	.card-header
+		h2.card-title #{user.id.length > 0 ? user.username : page.t("createUser")}
+	.card-body
+		.row.g-3
+			- if (user.id.length == 0)
+				.col-md-6
+					label.form-label.required(for="new-username") #{page.t("username")}
+					input#new-username.form-control(name="username", required, maxlength="64", autocomplete="off", autocapitalize="none")
+				.col-md-6
+					label.form-label.required(for="new-password") #{page.t("initialPassword")}
+					input#new-password.form-control(type="password", name="password", required, maxlength="128", autocomplete="new-password")
+					small.form-hint #{page.t("passwordRules")}
+			.col-md-6
+				label.form-label.required(for="displayName") #{page.t("displayName")}
+				input#displayName.form-control(name="displayName", required, maxlength="200", value=user.displayName, autocomplete="off")
+			.col-md-6
+				label.form-label(for="email") #{page.t("email")}
+				input#email.form-control(type="email", name="email", maxlength="200", value=user.email, autocomplete="off")
+		fieldset.mt-3
+			legend.form-label #{page.t("roles")}
+			- foreach (role; roles)
+				label.form-check
+					- bool assigned; foreach (id; user.roleIds) { if (id == role.id) assigned = true; }
+					input.form-check-input(type="checkbox", name="roleIds", value=role.id, checked=assigned)
+					span.form-check-label #{page.roleName(role.name)}
+					span.form-check-description #{page.roleDescription(role)}
+		- if (user.id.length > 0)
+			label.form-check.form-switch.mt-3
+				input.form-check-input(type="checkbox", name="active", value="1", checked=user.active)
+				span.form-check-label #{page.t("active")}
+	.card-footer.d-flex.gap-2
+		button.btn.btn-primary(type="submit") #{page.t("save")}
+		button.btn(type="button", data-clear="#editor") #{page.t("cancel")}

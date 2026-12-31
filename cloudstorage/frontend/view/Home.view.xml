@@ -1,0 +1,50 @@
+<mvc:View
+    controllerName="uim.gdc.cloudstorage.controller.Home"
+    height="100%"
+    xmlns="sap.m" xmlns:mvc="sap.ui.core.mvc" xmlns:core="sap.ui.core"
+    xmlns:f="sap.f"
+    xmlns:app="http://schemas.sap.com/sapui5/extension/sap.ui.core.CustomData/1">
+    <f:DynamicPage headerExpanded="false" showFooter="false">
+        <f:title>
+            <f:DynamicPageTitle>
+                <f:heading>
+                    <Title text="{parts: ['session>/user/displayName', 'texts>/revision'], formatter: '.welcome'}" level="H1" />
+                </f:heading>
+            </f:DynamicPageTitle>
+        </f:title>
+        <f:content>
+            <HBox wrap="Wrap">
+                <GenericTile header="{i18n>buckets}" subheader="{i18n>bucketsHint}" visible="{= !!${session>/can/bucketRead} }"
+                    class="sapUiTinyMarginBegin sapUiTinyMarginTop" press=".onTile" app:route="buckets">
+                    <TileContent>
+                        <ImageContent src="sap-icon://folder" />
+                    </TileContent>
+                </GenericTile>
+                <GenericTile header="{i18n>users}" subheader="{i18n>usersHint}" visible="{= !!${session>/can/userRead} }"
+                    class="sapUiTinyMarginBegin sapUiTinyMarginTop" press=".onTile" app:route="users">
+                    <TileContent>
+                        <ImageContent src="sap-icon://group" />
+                    </TileContent>
+                </GenericTile>
+                <GenericTile header="{i18n>roles}" subheader="{i18n>rolesHint}" visible="{= !!${session>/can/roleRead} }"
+                    class="sapUiTinyMarginBegin sapUiTinyMarginTop" press=".onTile" app:route="roles">
+                    <TileContent>
+                        <ImageContent src="sap-icon://role" />
+                    </TileContent>
+                </GenericTile>
+                <GenericTile header="{i18n>tenants}" subheader="{i18n>tenantsHint}" visible="{= !!${session>/can/tenantManage} }"
+                    class="sapUiTinyMarginBegin sapUiTinyMarginTop" press=".onTile" app:route="tenants">
+                    <TileContent>
+                        <ImageContent src="sap-icon://building" />
+                    </TileContent>
+                </GenericTile>
+                <GenericTile header="{i18n>help}" subheader="{i18n>helpHint}"
+                    class="sapUiTinyMarginBegin sapUiTinyMarginTop" press=".onTile" app:route="help">
+                    <TileContent>
+                        <ImageContent src="sap-icon://sys-help" />
+                    </TileContent>
+                </GenericTile>
+            </HBox>
+        </f:content>
+    </f:DynamicPage>
+</mvc:View>

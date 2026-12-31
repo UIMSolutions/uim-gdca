@@ -1,0 +1,3 @@
+#alert(aria-live="assertive")
+- if (page.notice.length > 0)
+	.alert.alert-success(role="status") #{page.notice}

@@ -1,0 +1,35 @@
+extends layout
+block content
+	include messages
+	h1.page-title.mb-4 #{page.t("profile")}
+	.row.row-cards
+		.col-lg-7
+			form.card(method="post", action="/profile", hx-post="/profile", hx-disabled-elt="find button")
+				.card-body
+					.mb-3
+						label.form-label.required(for="displayName") #{page.t("displayName")}
+						input#displayName.form-control(name="displayName", required, maxlength="200", value=page.profile.user.displayName, autocomplete="name")
+					.mb-3
+						label.form-label(for="email") #{page.t("email")}
+						input#email.form-control(type="email", name="email", maxlength="200", value=page.profile.user.email, autocomplete="email")
+					button.btn.btn-primary(type="submit") #{page.t("save")}
+		.col-lg-5
+			.card
+				.card-body
+					dl.mb-0
+						dt #{page.t("username")}
+						dd #{page.profile.user.username}
+						dt #{page.t("tenant")}
+						dd #{page.profile.tenant.displayName} (#{page.profile.tenant.name})
+						dt #{page.t("lastLogin")}
+						dd
+							time(datetime=page.profile.user.lastLoginAt) #{page.readableTime(page.profile.user.lastLoginAt)}
+						dt #{page.t("roles")}
+						dd
+							- foreach (role; page.profile.roles)
+								span.badge.bg-blue-lt.me-1 #{page.roleName(role)}
+						dt #{page.t("permissions")}
+						dd.mb-0
+							ul.mb-0.ps-3
+								- foreach (permission; page.profile.permissions)
+									li #{page.t("permission." ~ permission)}

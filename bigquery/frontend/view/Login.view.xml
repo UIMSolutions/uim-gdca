@@ -19,9 +19,9 @@
                     class="sapUiSmallMarginTop" />
                 <HBox alignItems="Center" justifyContent="End" class="sapUiSmallMarginTop">
                     <Label text="{i18n>language}" labelFor="language" showColon="true" class="sapUiTinyMarginEnd" />
-                    <Select id="language" selectedKey="{/language}" change=".onLanguageChange">
-                        <core:Item key="en" text="English" />
-                        <core:Item key="de" text="Deutsch" />
+                    <Select id="language" selectedKey="{/language}" change=".onLanguageChange"
+                        items="{path: 'languages>/', templateShareable: false}">
+                        <core:Item key="{languages>code}" text="{languages>name}" />
                     </Select>
                 </HBox>
             </VBox>

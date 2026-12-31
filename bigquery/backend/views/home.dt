@@ -1,0 +1,16 @@
+extends layout
+block content
+	include messages
+	.page-pretitle #{page.profile.tenant.displayName}
+	h1.page-title.mb-4 #{page.t("welcome", page.displayName)}
+	.row.row-cards
+		- foreach (item; page.navigation)
+			.col-sm-6.col-lg-4
+				a.card.card-link(href=item.path)
+					.card-body.d-flex.gap-3
+						span.avatar.bg-primary-lt
+							svg.icon(aria-hidden="true")
+								use(href="/vendor/icons.svg##{item.key}")
+						div
+							h2.card-title.mb-1 #{page.t(item.key)}
+							.text-secondary #{page.t(item.key ~ "Hint")}

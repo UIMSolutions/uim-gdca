@@ -5,10 +5,7 @@
     "type": "application",
     "i18n": {
       "bundleUrl": "i18n/i18n.properties",
-      "supportedLocales": [
-        "",
-        "de"
-      ],
+      "supportedLocales": ["", "cs", "cnr", "da", "de", "et", "es", "fr", "hr", "is", "it", "lv", "lb", "lt", "hu", "nl", "no", "pl", "pt", "ro", "sq", "sk", "sl", "fi", "sv", "tr", "el", "bg", "mk", "ja"],
       "fallbackLocale": ""
     },
     "title": "{{appTitle}}",
@@ -51,10 +48,7 @@
         "type": "sap.ui.model.resource.ResourceModel",
         "settings": {
           "bundleName": "uim.gdc.bigquery.i18n.i18n",
-          "supportedLocales": [
-            "",
-            "de"
-          ],
+          "supportedLocales": ["", "cs", "cnr", "da", "de", "et", "es", "fr", "hr", "is", "it", "lv", "lb", "lt", "hu", "nl", "no", "pl", "pt", "ro", "sq", "sk", "sl", "fi", "sv", "tr", "el", "bg", "mk", "ja"],
           "fallbackLocale": "",
           "async": true
         }

@@ -15,9 +15,8 @@
         <f:content>
             <form:SimpleForm editable="true" layout="ResponsiveGridLayout" labelSpanM="3" columnsM="1">
                 <Label text="{i18n>language}" />
-                <Select id="language" selectedKey="{/language}">
-                    <core:Item key="en" text="English" />
-                    <core:Item key="de" text="Deutsch" />
+                <Select id="language" selectedKey="{/language}" items="{path: 'languages>/', templateShareable: false}">
+                    <core:Item key="{languages>code}" text="{languages>name}" />
                 </Select>
                 <Label text="{i18n>theme}" />
                 <Select id="theme" selectedKey="{/theme}">

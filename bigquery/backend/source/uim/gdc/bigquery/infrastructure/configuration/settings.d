@@ -1,20 +1,32 @@
 module uim.gdc.bigquery.infrastructure.configuration.settings;
 
 import std.conv : ConvException, to;
+import std.exception : enforce;
 import std.file : exists, readText;
 import std.process : environment;
 
 import vibe.data.json : deserializeJson;
-import vibe.data.serialization : optional;
+import vibe.data.serialization : ignore, optional;
 
 /// Defaults, overridden by the configuration file, overridden by environment variables.
 struct Settings {
 @optional:
     ushort port = 8080;
-    string bind = "0.0.0.0";
-    /// Directory for persistent data. Empty keeps everything in memory.
+    string bind = "127.0.0.1";
+    /// Certificate chain and private key (PEM). With both, the service speaks HTTPS.
+    string tlsCert;
+    string tlsKey;
+    /// memory, file, mongodb or postgres
+    string storage = "file";
+    /// Directory for the storage "file". Empty selects the storage "memory".
     string dataDir = "data/store";
-    /// Directory of the UI5 application. Empty serves the API only.
+    /// MongoDB URL; only from the environment, because it may contain a password.
+    @ignore string mongodbUrl;
+    /// PostgreSQL URL or connection string; only from the environment.
+    @ignore string postgresUrl;
+    /// Static files of the web pages.
+    string publicDir = "public";
+    /// Directory of the UI5 application, served under /ui5/. Empty switches it off.
     string frontendDir = "../frontend";
     /// Origin the browser may load OpenUI5 from; must match frontend/index.html.
     string ui5Origin = "https://sdk.openui5.org";
@@ -35,12 +47,41 @@ Settings loadSettings() @safe {
 
     overrideFrom("PORT", settings.port);
     overrideFrom("BIND", settings.bind);
+    overrideFrom("TLS_CERT", settings.tlsCert);
+    overrideFrom("TLS_KEY", settings.tlsKey);
+    overrideFrom("STORAGE", settings.storage);
     overrideFrom("DATA_DIR", settings.dataDir);
+    overrideFrom("MONGODB_URL", settings.mongodbUrl);
+    overrideFrom("POSTGRES_URL", settings.postgresUrl);
+    overrideFrom("PUBLIC_DIR", settings.publicDir);
     overrideFrom("FRONTEND_DIR", settings.frontendDir);
     overrideFrom("UI5_ORIGIN", settings.ui5Origin);
     overrideFrom("COOKIE_SECURE", settings.cookieSecure);
     overrideFrom("SESSION_HOURS", settings.sessionHours);
     overrideFrom("MAX_REQUEST_BYTES", settings.maxRequestBytes);
+    return validated(settings);
+}
+
+/// Completes and checks the settings. Messages name the variable to change.
+Settings validated(Settings settings) @safe {
+    if (settings.storage == "file" && settings.dataDir.length == 0) {
+        settings.storage = "memory";
+    }
+    switch (settings.storage) {
+    case "memory", "file":
+        break;
+    case "mongodb":
+        enforce(settings.mongodbUrl.length > 0, "STORAGE=mongodb needs MONGODB_URL");
+        break;
+    case "postgres":
+        enforce(settings.postgresUrl.length > 0, "STORAGE=postgres needs POSTGRES_URL");
+        break;
+    default:
+        throw new Exception("STORAGE must be memory, file, mongodb or postgres, not " ~ settings.storage);
+    }
+    enforce((settings.tlsCert.length > 0) == (settings.tlsKey.length > 0), "set TLS_CERT and TLS_KEY together");
+    enforce(settings.sessionHours > 0, "SESSION_HOURS must be at least 1");
+    enforce(settings.publicDir.exists, "PUBLIC_DIR " ~ settings.publicDir ~ " does not exist");
     return settings;
 }
 

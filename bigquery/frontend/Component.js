@@ -27,6 +27,9 @@ sap.ui.define([
             this.setModel(new JSONModel({ revision: 0 }), "texts");
             this._pendingHash = null;
 
+            const languages = await api.get("languages").catch(() => [{ code: "en", name: "English" }]);
+            this.setModel(new JSONModel(languages), "languages");
+
             const language = window.localStorage.getItem(LANGUAGE_KEY);
             if (language) {
                 Localization.setLanguage(language);
@@ -58,7 +61,7 @@ sap.ui.define([
             this._bundle = await ResourceBundle.create({
                 url: sap.ui.require.toUrl("uim/gdc/bigquery/i18n/i18n.properties"),
                 locale: Localization.getLanguage(),
-                supportedLocales: ["", "de"],
+                supportedLocales: this.getManifestEntry("/sap.app/i18n/supportedLocales"),
                 fallbackLocale: "",
                 async: true
             });

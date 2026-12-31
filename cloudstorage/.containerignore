@@ -1,0 +1,4 @@
+backend/.dub
+backend/data
+backend/gdc-cloudstorage-service*
+frontend/test

@@ -1,0 +1,24 @@
+- const path = role.id.length > 0 ? "/roles/" ~ role.id : "/roles";
+form.card.mb-3(method="post", action=path, hx-post=path, hx-target="#content", hx-disabled-elt="find button[type=submit]")
+	.card-header
+		h2.card-title #{role.id.length > 0 ? role.name : page.t("createRole")}
+	.card-body
+		.row.g-3
+			.col-md-6
+				label.form-label.required(for="role-name") #{page.t("name")}
+				input#role-name.form-control(name="name", required, maxlength="80", value=role.name)
+			.col-md-6
+				label.form-label(for="description") #{page.t("description")}
+				input#description.form-control(name="description", maxlength="200", value=role.description)
+		fieldset.mt-3
+			legend.form-label #{page.t("permissions")}
+			.row
+				- foreach (permission; permissions)
+					.col-md-6
+						label.form-check
+							- bool granted; foreach (id; role.permissions) { if (id == permission) granted = true; }
+							input.form-check-input(type="checkbox", name="permissions", value=permission, checked=granted, disabled=!page.can(permission))
+							span.form-check-label #{page.t("permission." ~ permission)}
+	.card-footer.d-flex.gap-2
+		button.btn.btn-primary(type="submit") #{page.t("save")}
+		button.btn(type="button", data-clear="#editor") #{page.t("cancel")}

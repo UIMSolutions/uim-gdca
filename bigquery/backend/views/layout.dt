@@ -1,0 +1,23 @@
+doctype html
+html(lang=page.language, data-bs-theme=page.theme, data-contrast=page.contrast)
+	head
+		meta(charset="utf-8")
+		meta(name="viewport", content="width=device-width, initial-scale=1")
+		meta(name="htmx-config", content='{"includeIndicatorStyles":false,"allowEval":false,"historyCacheSize":0,"refreshOnHistoryMiss":true,"responseHandling":[{"code":"204","swap":false},{"code":".*","swap":true}]}')
+		title #{page.t(page.key)} - #{page.t("appTitle")}
+		link(rel="icon", type="image/svg+xml", href="/favicon.svg")
+		link(rel="stylesheet", href="/vendor/tabler/tabler.min.css")
+		link(rel="stylesheet", href="/app.css")
+		script(src="/vendor/tabler/tabler.min.js", defer)
+		script(src="/vendor/htmx/htmx.min.js", defer)
+		script(src="/app.js", defer)
+	body(data-nav=(page.ready && page.navigationOpen ? "open" : "closed"), data-aside=(page.ready && page.asideOpen ? "open" : "closed"))
+		a.app-skip.btn.btn-primary(href="#content") #{page.t("skipToContent")}
+		- if (page.signedIn)
+			include header
+		- if (page.ready)
+			include sidebar_left
+		main#content.app-main(tabindex="-1")
+			block content
+		- if (page.ready)
+			include sidebar_right

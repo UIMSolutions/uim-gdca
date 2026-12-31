@@ -1,0 +1,49 @@
+include messages
+.mb-4
+	.page-pretitle
+		a(href="/datasets") #{page.t("datasets")}
+	h1.page-title.text-break #{dataset.name}
+	.text-secondary #{page.t("location")}: #{dataset.location}
+- if (page.can("table.write"))
+	form.card.mb-3(method="post", action="/datasets/#{dataset.id}/tables", hx-post="/datasets/#{dataset.id}/tables", hx-target="#content", hx-disabled-elt="find button")
+		.card-header
+			h2.card-title #{page.t("createTable")}
+		.card-body
+			.mb-3
+				label.form-label.required(for="name") #{page.t("name")}
+				input#name.form-control(name="name", required, maxlength="1024", pattern="[A-Za-z0-9_]+", title=page.t("nameRules"))
+				small.form-hint #{page.t("nameRules")}
+			.mb-3
+				label.form-label.required(for="schema") #{page.t("schema")}
+				textarea#schema.form-control.font-monospace(name="schema", rows="2", required, placeholder="id STRING, created TIMESTAMP")
+			button.btn.btn-primary(type="submit") #{page.t("createTable")}
+.card
+	.card-header
+		h2.card-title #{page.t("tables")}
+	.table-responsive
+		table.table.table-vcenter.card-table
+			thead
+				tr
+					th #{page.t("name")}
+					th #{page.t("schema")}
+					th #{page.t("createdAt")}
+					th.w-1
+						span.visually-hidden #{page.t("actions")}
+			tbody
+				- foreach (table; tables)
+					tr
+						td.text-break #{table.name}
+						td.text-break.font-monospace #{table.schema}
+						td
+							time(datetime=table.createdAt) #{page.readableTime(table.createdAt)}
+						td.text-nowrap
+							- if (page.can("job.run"))
+								a.btn.btn-icon.btn-ghost-secondary(href="/query?table=#{dataset.name}.#{table.name}", aria-label=page.t("queryTable") ~ ": " ~ table.name, title=page.t("queryTable"))
+									svg.icon(aria-hidden="true")
+										use(href="/vendor/icons.svg#query")
+							- if (page.can("table.write"))
+								button.btn.btn-icon.btn-ghost-danger(type="button", hx-delete="/datasets/#{dataset.id}/tables/#{table.id}", hx-target="#content", hx-confirm=page.t("confirmDelete", table.name), aria-label=page.t("delete") ~ ": " ~ table.name, title=page.t("delete"))
+									svg.icon(aria-hidden="true")
+										use(href="/vendor/icons.svg#delete")
+	- if (tables.length == 0)
+		.card-body.text-secondary #{page.t("noData")}

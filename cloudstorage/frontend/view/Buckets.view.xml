@@ -1,0 +1,47 @@
+<mvc:View
+    controllerName="uim.gdc.cloudstorage.controller.Buckets"
+    height="100%"
+    xmlns="sap.m" xmlns:mvc="sap.ui.core.mvc" xmlns:core="sap.ui.core"
+    xmlns:f="sap.f">
+    <f:DynamicPage headerExpanded="false" showFooter="false">
+        <f:title>
+            <f:DynamicPageTitle>
+                <f:heading>
+                    <Title text="{i18n>buckets}" level="H1" />
+                </f:heading>
+                <f:actions>
+                    <Button id="create" text="{i18n>createBucket}" type="Emphasized" press=".onCreate"
+                        visible="{= !!${session>/can/bucketWrite} }" />
+                </f:actions>
+            </f:DynamicPageTitle>
+        </f:title>
+        <f:content>
+            <Table id="table" items="{/items}" noDataText="{i18n>noData}" growing="true" growingThreshold="50"
+                sticky="HeaderToolbar,ColumnHeaders" autoPopinMode="true">
+                <headerToolbar>
+                    <OverflowToolbar>
+                        <SearchField id="filter" width="20rem" placeholder="{i18n>filter}" liveChange=".onFilter" />
+                        <ToolbarSpacer />
+                        <Button icon="sap-icon://refresh" tooltip="{i18n>refresh}" press=".onRefresh" />
+                    </OverflowToolbar>
+                </headerToolbar>
+                <columns>
+                    <Column><Text text="{i18n>name}" /></Column>
+                    <Column><Text text="{i18n>location}" /></Column>
+                    <Column><Text text="{i18n>storageClass}" /></Column>
+                    <Column><Text text="{i18n>createdAt}" /></Column>
+                </columns>
+                <items>
+                    <ColumnListItem type="Navigation" press=".onOpen">
+                        <cells>
+                            <ObjectIdentifier title="{name}" text="" />
+                            <Text text="{location}" />
+                            <Text text="{storageClass}" />
+                            <Text text="{parts: ['createdAt', 'texts>/revision'], formatter: '.formatter.dateTime'}" />
+                        </cells>
+                    </ColumnListItem>
+                </items>
+            </Table>
+        </f:content>
+    </f:DynamicPage>
+</mvc:View>

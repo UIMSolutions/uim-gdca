@@ -1,0 +1,27 @@
+include messages
+.d-flex.align-items-center.mb-4.gap-2
+	h1.page-title.mb-0.me-auto #{page.t("jobs")}
+.card
+	.card-header
+		input.form-control.app-filter(type="search", data-filter="#rows", placeholder=page.t("filter"), aria-label=page.t("filter"))
+	.table-responsive
+		table.table.table-vcenter.card-table
+			thead
+				tr
+					th #{page.t("sql")}
+					th #{page.t("createdBy")}
+					th #{page.t("totalRows")}
+					th #{page.t("bytesProcessed")}
+					th #{page.t("executedAt")}
+			tbody#rows
+				- foreach (job; jobs)
+					tr
+						td.app-sql
+							a.font-monospace(href="/jobs/#{job.id}") #{job.sql}
+						td #{job.createdBy}
+						td #{job.totalRows}
+						td.text-nowrap #{page.readableSize(job.totalBytesProcessed)}
+						td
+							time(datetime=job.createdAt) #{page.readableTime(job.createdAt)}
+	- if (jobs.length == 0)
+		.card-body.text-secondary #{page.t("noData")}

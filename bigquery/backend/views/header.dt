@@ -1,0 +1,39 @@
+header.app-header.d-print-none
+	- if (page.ready)
+		button.btn.btn-icon.btn-ghost-secondary(type="button", data-toggle="nav", aria-controls="navigation", aria-expanded=(page.navigationOpen ? "true" : "false"), aria-label=page.t("toggleNavigation"), title=page.t("toggleNavigation"))
+			svg.icon(aria-hidden="true")
+				use(href="/vendor/icons.svg#menu")
+	a.app-brand(href="/")
+		img(src="/favicon.svg", alt="", width="24", height="24")
+		span.app-brand-name #{page.t("appTitle")}
+	span.badge.bg-blue-lt.app-tenant(title=page.t("tenant")) #{page.profile.tenant.displayName}
+	- if (page.ready)
+		form.app-search(action="/search", role="search")
+			input.form-control(type="search", name="q", maxlength="100", autocomplete="off", placeholder=page.t("search"), aria-label=page.t("search"), hx-get="/search/suggestions", hx-trigger="input changed delay:250ms", hx-target="#suggestions")
+			#suggestions.app-suggestions
+	.app-header-end
+		- if (page.ready)
+			button.btn.btn-icon.btn-ghost-secondary.position-relative(type="button", data-show="aside", aria-label=page.t("notifications"), title=page.t("notifications"))
+				svg.icon(aria-hidden="true")
+					use(href="/vendor/icons.svg#bell")
+				span#unread.badge.badge-notification.bg-red.text-red-fg #{page.unread}
+			button.btn.btn-icon.btn-ghost-secondary(type="button", data-toggle="aside", aria-controls="aside", aria-expanded=(page.asideOpen ? "true" : "false"), aria-label=page.t("toggleSidePanel"), title=page.t("toggleSidePanel"))
+				svg.icon(aria-hidden="true")
+					use(href="/vendor/icons.svg#aside")
+		.dropdown
+			button.btn.btn-icon.btn-ghost-secondary(type="button", data-bs-toggle="dropdown", aria-expanded="false", aria-label=page.t("userMenu"), title=page.t("userMenu"))
+				span.avatar.avatar-sm.rounded-circle #{page.initials}
+			.dropdown-menu.dropdown-menu-end
+				.dropdown-header #{page.displayName} (#{page.profile.user.username})
+				- static struct Entry { string key, path, icon; }
+				- if (page.ready)
+					- foreach (entry; [Entry("profile", "/profile", "profile"), Entry("settings", "/settings", "settings"), Entry("changePassword", "/password", "key"), Entry("help", "/help", "help")])
+						a.dropdown-item(href=entry.path)
+							svg.icon.dropdown-item-icon(aria-hidden="true")
+								use(href="/vendor/icons.svg##{entry.icon}")
+							| #{page.t(entry.key)}
+					.dropdown-divider
+				button.dropdown-item(type="button", hx-post="/logout")
+					svg.icon.dropdown-item-icon(aria-hidden="true")
+						use(href="/vendor/icons.svg#logout")
+					| #{page.t("logout")}

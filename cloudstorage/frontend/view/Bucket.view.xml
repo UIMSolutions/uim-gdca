@@ -1,0 +1,50 @@
+<mvc:View
+    controllerName="uim.gdc.cloudstorage.controller.Bucket"
+    height="100%"
+    xmlns="sap.m" xmlns:mvc="sap.ui.core.mvc" xmlns:core="sap.ui.core"
+    xmlns:f="sap.f">
+    <f:DynamicPage headerExpanded="false" showFooter="false">
+        <f:title>
+            <f:DynamicPageTitle>
+                <f:heading>
+                    <Title text="{= ${/bucket/name} || ${i18n>objects} }" level="H1" />
+                </f:heading>
+                <f:actions>
+                    <Button text="{i18n>back}" press=".onBack" visible="{= !!${session>/can/bucketRead} }" />
+                    <Button id="create" text="{i18n>uploadObject}" type="Emphasized" press=".onUpload"
+                        visible="{= !!${session>/can/objectWrite} }" />
+                </f:actions>
+            </f:DynamicPageTitle>
+        </f:title>
+        <f:content>
+            <Table id="table" items="{/items}" noDataText="{i18n>noData}" growing="true" growingThreshold="50"
+                sticky="HeaderToolbar,ColumnHeaders" autoPopinMode="true">
+                <headerToolbar>
+                    <OverflowToolbar>
+                        <SearchField id="filter" width="20rem" placeholder="{i18n>filter}" liveChange=".onFilter" />
+                        <ToolbarSpacer />
+                        <Button icon="sap-icon://refresh" tooltip="{i18n>refresh}" press=".onRefresh" />
+                    </OverflowToolbar>
+                </headerToolbar>
+                <columns>
+                    <Column><Text text="{i18n>name}" /></Column>
+                    <Column><Text text="{i18n>contentType}" /></Column>
+                    <Column hAlign="End"><Text text="{i18n>size}" /></Column>
+                    <Column><Text text="{i18n>createdAt}" /></Column>
+                    <Column width="4rem" hAlign="End" importance="High" visible="{= !!${session>/can/objectWrite} }"><core:InvisibleText text="{i18n>actions}" /></Column>
+                </columns>
+                <items>
+                    <ColumnListItem type="Active" press=".onShow">
+                        <cells>
+                            <ObjectIdentifier title="{name}" text="" />
+                            <Text text="{contentType}" />
+                            <Text text="{parts: ['size', 'texts>/revision'], formatter: '.formatter.fileSize'}" />
+                            <Text text="{parts: ['createdAt', 'texts>/revision'], formatter: '.formatter.dateTime'}" />
+                            <Button icon="sap-icon://delete" type="Transparent" tooltip="{i18n>delete}" press=".onDelete" />
+                        </cells>
+                    </ColumnListItem>
+                </items>
+            </Table>
+        </f:content>
+    </f:DynamicPage>
+</mvc:View>

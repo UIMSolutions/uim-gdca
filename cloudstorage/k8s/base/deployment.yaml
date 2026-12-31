@@ -5,7 +5,10 @@ metadata:
   labels:
     app: gdc-cloudstorage-service
 spec:
+  # Sessions and the data directory belong to one process: do not scale up.
   replicas: 1
+  strategy:
+    type: Recreate
   selector:
     matchLabels:
       app: gdc-cloudstorage-service
@@ -14,9 +17,17 @@ spec:
       labels:
         app: gdc-cloudstorage-service
     spec:
+      securityContext:
+        runAsUser: 10001
+        runAsGroup: 10001
+        fsGroup: 10001
+      volumes:
+      - name: data
+        persistentVolumeClaim:
+          claimName: gdc-cloudstorage-service
       containers:
       - name: gdc-cloudstorage-service
-        image: localhost/gdc-cloudstorage-service:0.1.0
+        image: localhost/gdc-cloudstorage-service:0.2.0
         imagePullPolicy: IfNotPresent
         ports:
         - containerPort: 8080
@@ -40,6 +51,16 @@ spec:
           value: "8080"
         - name: BIND
           value: "0.0.0.0"
+        # Only read on the first start. Without the secret, a password is generated and logged once.
+        - name: ADMIN_PASSWORD
+          valueFrom:
+            secretKeyRef:
+              name: gdc-cloudstorage-admin
+              key: password
+              optional: true
+        volumeMounts:
+        - name: data
+          mountPath: /data
         readinessProbe:
           httpGet:
             path: /healthz

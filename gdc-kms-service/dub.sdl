@@ -6,8 +6,9 @@ license "Apache-2.0"
 targetType "executable"
 targetName "gdc-kms-service"
 
-dependency "vibe-d" version="~>0.10.2"
-dependency "uim-framework" version="~>26.2.1"
+dependency "vibe-d" version="~>0.10.7"
+dependency "uim-foundation" version="~>0.3.0"  
+dependency "uim-framework" version="~>26.12.4"
 
 sourcePaths "source"
 

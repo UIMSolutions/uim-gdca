@@ -19,7 +19,7 @@ sap.ui.define([
         async onSave() {
             const { current, next, repeated } = this.getView().getModel().getData();
             if (next !== repeated) {
-                MessageBox.error(this.text("passwordsDiffer"));
+                MessageBox.error(this.text("error.passwords_differ"));
                 return;
             }
             const component = this.getOwnerComponent();

@@ -1,0 +1,202 @@
+{
+  "_version": "1.76.0",
+  "sap.app": {
+    "id": "uim.gdc.cloudstorage",
+    "type": "application",
+    "i18n": {
+      "bundleUrl": "i18n/i18n.properties",
+      "supportedLocales": [
+        "",
+        "de"
+      ],
+      "fallbackLocale": ""
+    },
+    "title": "{{appTitle}}",
+    "description": "{{appDescription}}",
+    "applicationVersion": {
+      "version": "1.0.0"
+    }
+  },
+  "sap.ui": {
+    "technology": "UI5",
+    "deviceTypes": {
+      "desktop": true,
+      "tablet": true,
+      "phone": true
+    }
+  },
+  "sap.ui5": {
+    "rootView": {
+      "viewName": "uim.gdc.cloudstorage.view.App",
+      "type": "XML",
+      "id": "app"
+    },
+    "dependencies": {
+      "minUI5Version": "1.148.0",
+      "libs": {
+        "sap.f": {},
+        "sap.m": {},
+        "sap.tnt": {},
+        "sap.ui.core": {},
+        "sap.ui.layout": {},
+        "sap.ui.unified": {}
+      }
+    },
+    "contentDensities": {
+      "compact": true,
+      "cozy": true
+    },
+    "handleValidation": true,
+    "models": {
+      "i18n": {
+        "type": "sap.ui.model.resource.ResourceModel",
+        "settings": {
+          "bundleName": "uim.gdc.cloudstorage.i18n.i18n",
+          "supportedLocales": [
+            "",
+            "de"
+          ],
+          "fallbackLocale": "",
+          "async": true
+        }
+      }
+    },
+    "resources": {
+      "css": [
+        {
+          "uri": "css/style.css"
+        }
+      ]
+    },
+    "routing": {
+      "config": {
+        "routerClass": "sap.m.routing.Router",
+        "type": "View",
+        "viewType": "XML",
+        "path": "uim.gdc.cloudstorage.view",
+        "controlId": "pages",
+        "controlAggregation": "pages",
+        "transition": "show",
+        "bypassed": {
+          "target": "notFound"
+        }
+      },
+      "routes": [
+        {
+          "name": "login",
+          "pattern": "login",
+          "target": "login"
+        },
+        {
+          "name": "password",
+          "pattern": "password",
+          "target": "password"
+        },
+        {
+          "name": "home",
+          "pattern": "",
+          "target": "home"
+        },
+        {
+          "name": "buckets",
+          "pattern": "buckets",
+          "target": "buckets"
+        },
+        {
+          "name": "bucket",
+          "pattern": "buckets/{bucketId}:?query:",
+          "target": "bucket"
+        },
+        {
+          "name": "users",
+          "pattern": "users:?query:",
+          "target": "users"
+        },
+        {
+          "name": "roles",
+          "pattern": "roles:?query:",
+          "target": "roles"
+        },
+        {
+          "name": "tenants",
+          "pattern": "tenants:?query:",
+          "target": "tenants"
+        },
+        {
+          "name": "profile",
+          "pattern": "profile",
+          "target": "profile"
+        },
+        {
+          "name": "settings",
+          "pattern": "settings",
+          "target": "settings"
+        },
+        {
+          "name": "search",
+          "pattern": "search/{query}",
+          "target": "search"
+        },
+        {
+          "name": "help",
+          "pattern": "help",
+          "target": "help"
+        }
+      ],
+      "targets": {
+        "login": {
+          "id": "loginView",
+          "name": "Login"
+        },
+        "password": {
+          "id": "passwordView",
+          "name": "Password"
+        },
+        "home": {
+          "id": "homeView",
+          "name": "Home"
+        },
+        "buckets": {
+          "id": "bucketsView",
+          "name": "Buckets"
+        },
+        "bucket": {
+          "id": "bucketView",
+          "name": "Bucket"
+        },
+        "users": {
+          "id": "usersView",
+          "name": "Users"
+        },
+        "roles": {
+          "id": "rolesView",
+          "name": "Roles"
+        },
+        "tenants": {
+          "id": "tenantsView",
+          "name": "Tenants"
+        },
+        "profile": {
+          "id": "profileView",
+          "name": "Profile"
+        },
+        "settings": {
+          "id": "settingsView",
+          "name": "Settings"
+        },
+        "search": {
+          "id": "searchView",
+          "name": "Search"
+        },
+        "help": {
+          "id": "helpView",
+          "name": "Help"
+        },
+        "notFound": {
+          "id": "notFoundView",
+          "name": "NotFound"
+        }
+      }
+    }
+  }
+}

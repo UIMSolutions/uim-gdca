@@ -11,7 +11,7 @@ import uim.gdc.bigquery.application.services.identity_directory;
 import uim.gdc.bigquery.domain;
 import uim.gdc.bigquery.ports;
 
-class RoleManagementService {
+class RoleManagementService : IRoleManagement {
 private:
     IdentityDirectory directory;
     IClock clock;

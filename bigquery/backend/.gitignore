@@ -1,0 +1,5 @@
+/.dub/
+/gdc-bigquery-service
+/gdc-bigquery-service-tests*
+/data/
+/ui5/

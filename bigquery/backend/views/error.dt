@@ -1,0 +1,7 @@
+extends layout
+block content
+	.empty
+		h1.empty-title #{page.t(page.key)}
+		p.empty-subtitle.text-secondary #{message}
+		.empty-action
+			a.btn.btn-primary(href="/") #{page.t("home")}

@@ -1,0 +1,53 @@
+_schema-version: "3.3"
+ID: gdc-bigquery
+version: 1.1.0
+description: GDC-style BigQuery service behind the SAP approuter
+
+# The disk of a Cloud Foundry application is lost with every restart. Bind a volume
+# service to the backend and point DATA_DIR to it, or set STORAGE and the URL of a database
+# (see README.md), before storing anything that matters.
+modules:
+  - name: gdc-bigquery-backend
+    type: application
+    path: backend
+    parameters:
+      buildpack: binary_buildpack
+      stack: cflinuxfs4
+      command: ./gdc-bigquery-service
+      memory: 512M
+      disk-quota: 512M
+      # Sessions and data belong to one process.
+      instances: 1
+      health-check-type: http
+      health-check-http-endpoint: /healthz
+    properties:
+      BIND: 0.0.0.0
+      FRONTEND_DIR: ui5
+    build-parameters:
+      builder: custom
+      # The binary must be built on a system whose glibc is not newer than that of the stack (Ubuntu 22.04).
+      commands:
+        - dub build --build=release
+        - mkdir -p ui5
+        - cp -r ../frontend/. ui5/
+      ignore: [".dub/", "data/", "source/", "tests/", "docs/", "scripts/", "views/", "i18n/", "gdc-bigquery-service-tests*", "ui5/test/"]
+    provides:
+      - name: bigquery-backend
+        properties:
+          url: ${default-url}
+
+  - name: gdc-bigquery-approuter
+    type: approuter.nodejs
+    path: approuter
+    parameters:
+      memory: 256M
+      disk-quota: 512M
+    build-parameters:
+      ignore: ["node_modules/", "default-env.json"]
+    requires:
+      - name: bigquery-backend
+        group: destinations
+        properties:
+          name: bigquery-backend
+          url: ~{url}
+          forwardAuthToken: false

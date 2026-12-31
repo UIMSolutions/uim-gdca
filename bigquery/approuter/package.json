@@ -1,0 +1,15 @@
+{
+  "name": "gdc-bigquery-approuter",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Single entry point on SAP BTP / Cloud Foundry",
+  "engines": {
+    "node": "^22.0.0 || ^24.0.0"
+  },
+  "scripts": {
+    "start": "node node_modules/@sap/approuter/approuter.js"
+  },
+  "dependencies": {
+    "@sap/approuter": "^24.0.0"
+  }
+}

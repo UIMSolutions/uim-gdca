@@ -1,0 +1,10 @@
+*
+!backend/dub.sdl
+!backend/dub.selections.json
+!backend/source
+!backend/config
+!backend/views
+!backend/i18n
+!backend/public
+!frontend
+frontend/test

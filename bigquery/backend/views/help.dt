@@ -1,0 +1,28 @@
+extends layout
+block content
+	- import uim.gdc.bigquery.domain.enumerations.language : supportedLanguages;
+	- import uim.gdc.bigquery.presentation.web.page : serviceVersion;
+	h1.page-title.mb-4 #{page.t("help")}
+	.accordion.card.mb-4
+		- foreach (index, topic; page.topics)
+			details.app-topic(open=index == 0)
+				summary #{page.t("help." ~ topic.key ~ ".title")}
+				p #{page.t("help." ~ topic.key ~ ".text")}
+	.card
+		.card-header
+			h2.card-title #{page.t("info")}
+		.card-body
+			p #{page.t("appDescription")}
+			dl.row.mb-0
+				dt.col-sm-3 #{page.t("version")}
+				dd.col-sm-9 #{serviceVersion}
+				dt.col-sm-3 #{page.t("storage")}
+				dd.col-sm-9 #{page.storageName}
+				dt.col-sm-3 #{page.t("license")}
+				dd.col-sm-9 Apache-2.0
+				dt.col-sm-3 #{page.t("languages")}
+				dd.col-sm-9
+					- foreach (index, language; supportedLanguages)
+						span(lang=language.code) #{language.name}#{index + 1 < supportedLanguages.length ? ", " : ""}
+			- if (page.hasUi5)
+				a.btn.mt-3(href="/ui5/") #{page.t("openFiori")}

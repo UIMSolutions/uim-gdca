@@ -1,24 +1,44 @@
 module app;
 
-import std.path : buildPath;
 import std.process : environment;
+import std.stdio : stderr;
 
-import vibe.core.core : runApplication, runTask;
+import vibe.core.core : runApplication;
 import vibe.core.log : logInfo, logWarn;
-import vibe.http.router : URLRouter;
-import vibe.http.server : HTTPServerErrorInfo, HTTPServerRequest, HTTPServerResponse, HTTPServerSettings, listenHTTP;
 
 import uim.gdc.bigquery;
 
 /// Composition root: the only place that knows both ports and adapters.
-void main() {
-    auto settings = loadSettings();
+int main() {
+    try {
+        return run(loadSettings());
+    } catch (Exception e) {
+        stderr.writeln("gdc-bigquery-service: ", e.msg);
+        return 1;
+    }
+}
 
-    IRepository!T repository(T)(string name) {
-        if (settings.dataDir.length == 0) {
+private IDocumentStore openStore(Settings settings) {
+    switch (settings.storage) {
+    case "mongodb":
+        return new MongoDocumentStore(settings.mongodbUrl);
+    case "postgres":
+        return new PostgresDocumentStore(settings.postgresUrl);
+    case "file":
+        return new FileDocumentStore(settings.dataDir);
+    default:
+        return null;
+    }
+}
+
+private int run(Settings settings) {
+    auto store = openStore(settings);
+
+    IRepository!T repository(T)(string kind) {
+        if (store is null) {
             return new MemoryRepository!T;
         }
-        return new FileRepository!T(buildPath(settings.dataDir, name));
+        return new DocumentRepository!T(store, kind);
     }
 
     auto clock = new SystemClock;
@@ -35,8 +55,8 @@ void main() {
     auto notifier = new Notifier(notifications, directory, clock, identifiers);
     auto tenants = new TenantManagementService(directory, hasher, notifier, clock, identifiers);
 
-    if (settings.dataDir.length == 0) {
-        logWarn("DATA_DIR is empty: all data is lost when the service stops");
+    if (store is null) {
+        logWarn("STORAGE is memory: all data is lost when the service stops");
     }
     if (tenants.needsBootstrap) {
         auto username = environment.get("ADMIN_USERNAME", "admin");
@@ -52,9 +72,7 @@ void main() {
         }
     }
 
-    auto router = new URLRouter;
-    registerSecurityHeaders(router, settings.ui5Origin);
-    new BigQueryApi(ApiServices(
+    auto listener = startServer(settings, UseCases(
         new AuthenticationService(directory, sessions, hasher, tokens, notifier, clock,
             settings.sessionHours * 3600L),
         new ProfileService(directory, clock),
@@ -65,20 +83,8 @@ void main() {
         tenants,
         new NotificationService(notifications),
         new SearchService(datasets, tables, jobs, directory)
-    ), settings.cookieSecure).register(router);
-    if (settings.frontendDir.length > 0) {
-        registerFrontend(router, settings.frontendDir);
-    }
-
-    auto server = new HTTPServerSettings;
-    server.port = settings.port;
-    server.bindAddresses = [settings.bind];
-    server.maxRequestSize = settings.maxRequestBytes;
-    server.errorPageHandler = (HTTPServerRequest request, HTTPServerResponse response, HTTPServerErrorInfo error) @safe {
-        response.writeJsonBody(["code": error.code == 404 ? "not_found" : "invalid_request",
-            "statusMessage": error.message]);
-    };
-    listenHTTP(server, router);
-    logInfo("gdc-bigquery-service listening on %s:%s", settings.bind, settings.port);
-    runApplication();
+    ), new PropertyTexts);
+    scope (exit) listener.stopListening();
+    logInfo("gdc-bigquery-service listening on %s:%s, storage: %s", settings.bind, settings.port, settings.storage);
+    return runApplication();
 }

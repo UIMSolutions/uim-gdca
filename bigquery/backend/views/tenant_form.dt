@@ -1,0 +1,28 @@
+- const path = tenant.id.length > 0 ? "/tenants/" ~ tenant.id : "/tenants";
+form.card.mb-3(method="post", action=path, hx-post=path, hx-target="#content", hx-disabled-elt="find button[type=submit]")
+	.card-header
+		h2.card-title #{tenant.id.length > 0 ? tenant.name : page.t("createTenant")}
+	.card-body
+		.row.g-3
+			- if (tenant.id.length == 0)
+				.col-md-6
+					label.form-label.required(for="tenant-name") #{page.t("tenantName")}
+					input#tenant-name.form-control(name="name", required, maxlength="40", autocomplete="off", autocapitalize="none")
+			.col-md-6
+				label.form-label.required(for="displayName") #{page.t("displayName")}
+				input#displayName.form-control(name="displayName", required, maxlength="200", value=tenant.displayName, autocomplete="off")
+			- if (tenant.id.length == 0)
+				.col-md-6
+					label.form-label.required(for="adminUsername") #{page.t("adminUsername")}
+					input#adminUsername.form-control(name="adminUsername", value="admin", required, maxlength="64", autocomplete="off", autocapitalize="none")
+				.col-md-6
+					label.form-label.required(for="adminPassword") #{page.t("initialPassword")}
+					input#adminPassword.form-control(type="password", name="adminPassword", required, maxlength="128", autocomplete="new-password")
+					small.form-hint #{page.t("passwordRules")}
+		- if (tenant.id.length > 0)
+			label.form-check.form-switch.mt-3
+				input.form-check-input(type="checkbox", name="active", value="1", checked=tenant.active)
+				span.form-check-label #{page.t("active")}
+	.card-footer.d-flex.gap-2
+		button.btn.btn-primary(type="submit") #{page.t("save")}
+		button.btn(type="button", data-clear="#editor") #{page.t("cancel")}

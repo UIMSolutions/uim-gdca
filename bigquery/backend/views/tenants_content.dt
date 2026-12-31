@@ -1,0 +1,36 @@
+include messages
+.d-flex.align-items-center.mb-4.gap-2
+	h1.page-title.mb-0.me-auto #{page.t("tenants")}
+	- if (page.can("tenant.manage"))
+		button.btn.btn-primary(type="button", hx-get="/tenants/new", hx-target="#editor")
+			svg.icon(aria-hidden="true")
+				use(href="/vendor/icons.svg#add")
+			| #{page.t("createTenant")}
+#editor
+.card
+	.table-responsive
+		table.table.table-vcenter.card-table
+			thead
+				tr
+					th #{page.t("tenantName")}
+					th #{page.t("displayName")}
+					th #{page.t("status")}
+					th #{page.t("createdAt")}
+					th.w-1
+						span.visually-hidden #{page.t("actions")}
+			tbody
+				- foreach (tenant; tenants)
+					tr
+						td #{tenant.name}
+						td.text-break #{tenant.displayName}
+						td
+							- if (tenant.active)
+								span.badge.bg-green-lt #{page.t("active")}
+							- else
+								span.badge.bg-red-lt #{page.t("suspended")}
+						td
+							time(datetime=tenant.createdAt) #{page.readableTime(tenant.createdAt)}
+						td
+							button.btn.btn-icon.btn-ghost-secondary(type="button", hx-get="/tenants/#{tenant.id}/edit", hx-target="#editor", aria-label=page.t("edit") ~ ": " ~ tenant.name, title=page.t("edit"))
+								svg.icon(aria-hidden="true")
+									use(href="/vendor/icons.svg#edit")

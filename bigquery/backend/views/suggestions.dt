@@ -1,0 +1,7 @@
+- import uim.gdc.bigquery.presentation.web.navigation : pathOf;
+- if (hits.length > 0)
+	.list-group
+		- foreach (hit; hits)
+			a.list-group-item.list-group-item-action(href=hit.pathOf)
+				div.text-truncate #{hit.type == "role" ? page.roleName(hit.title) : hit.title}
+				.small.text-secondary.text-truncate #{page.t("type." ~ hit.type)} · #{hit.subtitle}

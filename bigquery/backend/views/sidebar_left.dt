@@ -1,0 +1,11 @@
+nav#navigation.app-nav.d-print-none(aria-label=page.t("navigation"))
+	- static struct Link { string key, path; }
+	- Link[] links = [Link("home", "/")];
+	- foreach (item; page.navigation)
+		- links ~= Link(item.key, item.path);
+	- links ~= Link("help", "/help");
+	- foreach (link; links)
+		a.app-nav-link(href=link.path, title=page.t(link.key), class=(link.key == page.key ? "active" : ""), aria-current=(link.key == page.key ? "page" : "false"))
+			svg.icon(aria-hidden="true")
+				use(href="/vendor/icons.svg##{link.key}")
+			span.app-nav-text #{page.t(link.key)}

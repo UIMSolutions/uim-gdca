@@ -10,7 +10,9 @@ sap.ui.define([
 
     return BaseController.extend("uim.gdc.bigquery.controller.Login", {
         onInit() {
-            const language = Localization.getLanguage().startsWith("de") ? "de" : "en";
+            const preferred = Localization.getLanguage().split("-")[0];
+            const languages = this.getOwnerComponent().getModel("languages").getData();
+            const language = languages.some(({ code }) => code === preferred) ? preferred : "en";
             this.getView().setModel(new JSONModel({ language }));
             this.getRouter().getRoute("login").attachPatternMatched(() => {
                 const model = this.getView().getModel();

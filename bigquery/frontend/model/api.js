@@ -24,8 +24,8 @@ sap.ui.define([], () => {
 
         let response;
         try {
-            // Relative, so that the application also works below a path prefix.
-            response = await fetch(`v1/${path}`, options);
+            // The application lies in /ui5/, next to the API.
+            response = await fetch(`../v1/${path}`, options);
         } catch {
             throw new ApiError(0, "network_error", "The service cannot be reached");
         }

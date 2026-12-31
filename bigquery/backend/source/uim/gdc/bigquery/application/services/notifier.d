@@ -4,6 +4,7 @@ import std.algorithm.searching : canFind;
 import std.algorithm.sorting : sort;
 
 import uim.gdc.bigquery.application.services.identity_directory;
+import uim.gdc.bigquery.application.services.removal;
 import uim.gdc.bigquery.domain;
 import uim.gdc.bigquery.ports;
 
@@ -35,7 +36,7 @@ public:
         if (existing.length >= maxPerUser) {
             existing.sort!((a, b) => a.createdAt < b.createdAt);
             foreach (outdated; existing[0 .. $ - (maxPerUser - 1)]) {
-                notifications.remove(partition, outdated.id);
+                notifications.removeIfPresent(partition, outdated.id);
             }
         }
         notifications.save(Notification(identifiers.generate(), recipient.tenantId, recipient.id, type, subject,
@@ -55,7 +56,7 @@ public:
     void forgetUser(string tenantId, string userId) @safe {
         auto partition = Notification.partitionFor(tenantId, userId);
         foreach (notification; notifications.list(partition)) {
-            notifications.remove(partition, notification.id);
+            notifications.removeIfPresent(partition, notification.id);
         }
     }
 }

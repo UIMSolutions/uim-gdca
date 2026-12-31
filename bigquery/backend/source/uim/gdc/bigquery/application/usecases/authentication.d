@@ -12,7 +12,7 @@ import uim.gdc.bigquery.domain;
 import uim.gdc.bigquery.ports;
 
 /// Login, session validation, logout and password change.
-class AuthenticationService {
+class AuthenticationService : IAuthentication {
 private:
     IdentityDirectory directory;
     ISessionStore sessions;

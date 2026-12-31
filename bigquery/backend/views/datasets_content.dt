@@ -1,0 +1,44 @@
+include messages
+.d-flex.align-items-center.mb-4.gap-2
+	h1.page-title.mb-0.me-auto #{page.t("datasets")}
+- if (page.can("dataset.write"))
+	form.card.mb-3(method="post", action="/datasets", hx-post="/datasets", hx-target="#content", hx-disabled-elt="find button")
+		.card-header
+			h2.card-title #{page.t("createDataset")}
+		.card-body
+			.row.g-2.align-items-start
+				.col-md
+					label.form-label.required(for="name") #{page.t("name")}
+					input#name.form-control(name="name", required, maxlength="1024", pattern="[A-Za-z0-9_]+", title=page.t("nameRules"))
+					small.form-hint #{page.t("nameRules")}
+				.col-md
+					label.form-label(for="location") #{page.t("location")}
+					input#location.form-control(name="location", value="EU", maxlength="200")
+			button.btn.btn-primary.mt-3(type="submit") #{page.t("createDataset")}
+.card
+	.card-header
+		input.form-control.app-filter(type="search", data-filter="#rows", placeholder=page.t("filter"), aria-label=page.t("filter"))
+	.table-responsive
+		table.table.table-vcenter.card-table
+			thead
+				tr
+					th #{page.t("name")}
+					th #{page.t("location")}
+					th #{page.t("createdAt")}
+					th.w-1
+						span.visually-hidden #{page.t("actions")}
+			tbody#rows
+				- foreach (dataset; datasets)
+					tr
+						td.text-break
+							a(href="/datasets/#{dataset.id}") #{dataset.name}
+						td #{dataset.location}
+						td
+							time(datetime=dataset.createdAt) #{page.readableTime(dataset.createdAt)}
+						td
+							- if (page.can("dataset.write"))
+								button.btn.btn-icon.btn-ghost-danger(type="button", hx-delete="/datasets/#{dataset.id}", hx-target="#content", hx-confirm=page.t("confirmDelete", dataset.name), aria-label=page.t("delete") ~ ": " ~ dataset.name, title=page.t("delete"))
+									svg.icon(aria-hidden="true")
+										use(href="/vendor/icons.svg#delete")
+	- if (datasets.length == 0)
+		.card-body.text-secondary #{page.t("noData")}

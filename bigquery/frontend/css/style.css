@@ -1,0 +1,12 @@
+.bqLogin {
+    height: 100%;
+}
+
+.bqLoginCard {
+    width: 24rem;
+    max-width: 100%;
+}
+
+.bqSql textarea {
+    font-family: monospace;
+}

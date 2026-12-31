@@ -1,0 +1,30 @@
+<core:FragmentDefinition
+    xmlns="sap.m"
+    xmlns:core="sap.ui.core"
+    xmlns:form="sap.ui.layout.form">
+    <Dialog title="{= ${dialog>/isNew} ? ${i18n>createUser} : ${dialog>/username} }" contentWidth="32rem">
+        <content>
+            <form:SimpleForm editable="true" layout="ResponsiveGridLayout" labelSpanM="3" columnsM="1">
+                <Label text="{i18n>username}" required="true" visible="{dialog>/isNew}" />
+                <Input value="{dialog>/username}" maxLength="64" visible="{dialog>/isNew}" />
+                <Label text="{i18n>displayName}" required="true" />
+                <Input value="{dialog>/displayName}" maxLength="200" />
+                <Label text="{i18n>email}" />
+                <Input type="Email" value="{dialog>/email}" maxLength="200" />
+                <Label text="{i18n>roles}" />
+                <MultiComboBox selectedKeys="{dialog>/roleIds}" items="{dialog>/roles}">
+                    <core:Item key="{dialog>id}" text="{dialog>name}" />
+                </MultiComboBox>
+                <Label text="{i18n>initialPassword}" required="true" visible="{dialog>/isNew}" />
+                <Input type="Password" value="{dialog>/password}" maxLength="128"
+                    placeholder="{i18n>passwordRules}" visible="{dialog>/isNew}" />
+                <Label text="{i18n>active}" visible="{= !${dialog>/isNew} }" />
+                <Switch state="{dialog>/active}" visible="{= !${dialog>/isNew} }" />
+            </form:SimpleForm>
+        </content>
+        <buttons>
+            <Button text="{i18n>save}" type="Emphasized" press=".onSave" />
+            <Button text="{i18n>cancel}" press=".onCloseDialog" />
+        </buttons>
+    </Dialog>
+</core:FragmentDefinition>

@@ -1,0 +1,49 @@
+<mvc:View
+    controllerName="uim.gdc.bigquery.controller.Roles"
+    height="100%"
+    xmlns="sap.m" xmlns:mvc="sap.ui.core.mvc" xmlns:core="sap.ui.core"
+    xmlns:f="sap.f">
+    <f:DynamicPage headerExpanded="false" showFooter="false">
+        <f:title>
+            <f:DynamicPageTitle>
+                <f:heading>
+                    <Title text="{i18n>roles}" level="H1" />
+                </f:heading>
+                <f:actions>
+                    <Button id="create" text="{i18n>createRole}" type="Emphasized" press=".onCreate"
+                        visible="{= !!${session>/can/roleManage} }" />
+                </f:actions>
+            </f:DynamicPageTitle>
+        </f:title>
+        <f:content>
+            <Table id="table" items="{/items}" noDataText="{i18n>noData}" growing="true" growingThreshold="50"
+                sticky="HeaderToolbar,ColumnHeaders" autoPopinMode="true">
+                <headerToolbar>
+                    <OverflowToolbar>
+                        <SearchField id="filter" width="20rem" placeholder="{i18n>filter}" liveChange=".onFilter" />
+                        <ToolbarSpacer />
+                        <Button icon="sap-icon://refresh" tooltip="{i18n>refresh}" press=".onRefresh" />
+                    </OverflowToolbar>
+                </headerToolbar>
+                <columns>
+                    <Column><Text text="{i18n>name}" /></Column>
+                    <Column><Text text="{i18n>permissions}" /></Column>
+                    <Column width="6rem" hAlign="End" importance="High" visible="{= !!${session>/can/roleManage} }"><core:InvisibleText text="{i18n>actions}" /></Column>
+                </columns>
+                <items>
+                    <ColumnListItem>
+                        <cells>
+                            <ObjectIdentifier title="{parts: ['name', 'texts>/revision'], formatter: '.roleName'}"
+                                text="{parts: ['name', 'description', 'builtIn', 'texts>/revision'], formatter: '.roleDescription'}" />
+                            <Text text="{parts: ['permissions', 'texts>/revision'], formatter: '.permissionNames'}" />
+                            <HBox justifyContent="End">
+                                <Button icon="sap-icon://edit" type="Transparent" tooltip="{i18n>edit}" press=".onEdit" enabled="{= !${builtIn} }" />
+                                <Button icon="sap-icon://delete" type="Transparent" tooltip="{i18n>delete}" press=".onDelete" enabled="{= !${builtIn} }" />
+                            </HBox>
+                        </cells>
+                    </ColumnListItem>
+                </items>
+            </Table>
+        </f:content>
+    </f:DynamicPage>
+</mvc:View>

@@ -1,0 +1,19 @@
+<core:FragmentDefinition
+    xmlns="sap.m"
+    xmlns:core="sap.ui.core">
+    <Menu id="userMenu">
+        <MenuItem key="profile" text="{i18n>profile}" icon="sap-icon://person-placeholder"
+            visible="{session>/ready}" press=".onUserMenuNavigate" />
+        <MenuItem key="settings" text="{i18n>settings}" icon="sap-icon://action-settings"
+            visible="{session>/ready}" press=".onUserMenuNavigate" />
+        <MenuItem text="{i18n>language}" icon="sap-icon://globe">
+            <MenuItem key="en" text="English" press=".onLanguage" />
+            <MenuItem key="de" text="Deutsch" press=".onLanguage" />
+        </MenuItem>
+        <MenuItem key="password" text="{i18n>changePassword}" icon="sap-icon://key"
+            visible="{session>/ready}" press=".onUserMenuNavigate" />
+        <MenuItem key="help" text="{i18n>help}" icon="sap-icon://sys-help"
+            visible="{session>/ready}" press=".onUserMenuNavigate" />
+        <MenuItem text="{i18n>logout}" icon="sap-icon://log" startsSection="true" press=".onLogout" />
+    </Menu>
+</core:FragmentDefinition>

@@ -1,0 +1,47 @@
+<mvc:View
+    controllerName="uim.gdc.bigquery.controller.Tenants"
+    height="100%"
+    xmlns="sap.m" xmlns:mvc="sap.ui.core.mvc" xmlns:core="sap.ui.core"
+    xmlns:f="sap.f">
+    <f:DynamicPage headerExpanded="false" showFooter="false">
+        <f:title>
+            <f:DynamicPageTitle>
+                <f:heading>
+                    <Title text="{i18n>tenants}" level="H1" />
+                </f:heading>
+                <f:actions>
+                    <Button id="create" text="{i18n>createTenant}" type="Emphasized" press=".onCreate"
+                        visible="{= !!${session>/can/tenantManage} }" />
+                </f:actions>
+            </f:DynamicPageTitle>
+        </f:title>
+        <f:content>
+            <Table id="table" items="{/items}" noDataText="{i18n>noData}" growing="true" growingThreshold="50"
+                sticky="HeaderToolbar,ColumnHeaders" autoPopinMode="true">
+                <headerToolbar>
+                    <OverflowToolbar>
+                        <SearchField id="filter" width="20rem" placeholder="{i18n>filter}" liveChange=".onFilter" />
+                        <ToolbarSpacer />
+                        <Button icon="sap-icon://refresh" tooltip="{i18n>refresh}" press=".onRefresh" />
+                    </OverflowToolbar>
+                </headerToolbar>
+                <columns>
+                    <Column><Text text="{i18n>tenant}" /></Column>
+                    <Column><Text text="{i18n>status}" /></Column>
+                    <Column><Text text="{i18n>createdAt}" /></Column>
+                    <Column width="4rem" hAlign="End" importance="High"><core:InvisibleText text="{i18n>actions}" /></Column>
+                </columns>
+                <items>
+                    <ColumnListItem>
+                        <cells>
+                            <ObjectIdentifier title="{displayName}" text="{name}" />
+                            <ObjectStatus text="{= ${active} ? ${i18n>active} : ${i18n>suspended} }" state="{= ${active} ? 'Success' : 'Error' }" />
+                            <Text text="{parts: ['createdAt', 'texts>/revision'], formatter: '.formatter.dateTime'}" />
+                            <Button icon="sap-icon://edit" type="Transparent" tooltip="{i18n>edit}" press=".onEdit" />
+                        </cells>
+                    </ColumnListItem>
+                </items>
+            </Table>
+        </f:content>
+    </f:DynamicPage>
+</mvc:View>

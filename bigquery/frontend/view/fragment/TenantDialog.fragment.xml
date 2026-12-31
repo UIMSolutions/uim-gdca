@@ -1,0 +1,26 @@
+<core:FragmentDefinition
+    xmlns="sap.m"
+    xmlns:core="sap.ui.core"
+    xmlns:form="sap.ui.layout.form">
+    <Dialog title="{= ${dialog>/isNew} ? ${i18n>createTenant} : ${dialog>/name} }" contentWidth="32rem">
+        <content>
+            <form:SimpleForm editable="true" layout="ResponsiveGridLayout" labelSpanM="3" columnsM="1">
+                <Label text="{i18n>tenantName}" required="true" visible="{dialog>/isNew}" />
+                <Input value="{dialog>/name}" maxLength="40" visible="{dialog>/isNew}" />
+                <Label text="{i18n>displayName}" required="true" />
+                <Input value="{dialog>/displayName}" maxLength="200" />
+                <Label text="{i18n>adminUsername}" required="true" visible="{dialog>/isNew}" />
+                <Input value="{dialog>/adminUsername}" maxLength="64" visible="{dialog>/isNew}" />
+                <Label text="{i18n>initialPassword}" required="true" visible="{dialog>/isNew}" />
+                <Input type="Password" value="{dialog>/adminPassword}" maxLength="128"
+                    placeholder="{i18n>passwordRules}" visible="{dialog>/isNew}" />
+                <Label text="{i18n>active}" visible="{= !${dialog>/isNew} }" />
+                <Switch state="{dialog>/active}" visible="{= !${dialog>/isNew} }" />
+            </form:SimpleForm>
+        </content>
+        <buttons>
+            <Button text="{i18n>save}" type="Emphasized" press=".onSave" />
+            <Button text="{i18n>cancel}" press=".onCloseDialog" />
+        </buttons>
+    </Dialog>
+</core:FragmentDefinition>

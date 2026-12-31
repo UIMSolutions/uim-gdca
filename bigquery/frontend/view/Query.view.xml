@@ -1,0 +1,42 @@
+<mvc:View
+    controllerName="uim.gdc.bigquery.controller.Query"
+    height="100%"
+    xmlns="sap.m" xmlns:mvc="sap.ui.core.mvc" xmlns:core="sap.ui.core"
+    xmlns:f="sap.f">
+    <f:DynamicPage headerExpanded="false" showFooter="false">
+        <f:title>
+            <f:DynamicPageTitle>
+                <f:heading>
+                    <Title text="{i18n>query}" level="H1" />
+                </f:heading>
+                <f:actions>
+                    <Button id="run" text="{i18n>runQuery}" type="Emphasized" press=".onRun"
+                        enabled="{= !!${/sql}.trim() }" visible="{= !!${session>/can/jobRun} }" />
+                </f:actions>
+            </f:DynamicPageTitle>
+        </f:title>
+        <f:content>
+            <VBox>
+                <MessageStrip text="{i18n>simulatedHint}" showIcon="true" class="sapUiSmallMarginBottom" />
+                <Label text="{i18n>sql}" labelFor="sql" />
+                <TextArea id="sql" value="{/sql}" valueLiveUpdate="true" rows="8" width="100%" class="bqSql"
+                    editable="{= !!${session>/can/jobRun} }" placeholder="SELECT * FROM dataset.table" />
+                <HBox alignItems="Center" wrap="Wrap" class="sapUiSmallMarginBottom" visible="{= !!${session>/can/jobRun} }">
+                    <Label text="{i18n>maxResults}" labelFor="maxResults" showColon="true" class="sapUiTinyMarginEnd" />
+                    <StepInput id="maxResults" value="{/maxResults}" min="1" max="10000" step="100" width="10rem" />
+                    <CheckBox id="legacy" selected="{/useLegacySql}" text="{i18n>useLegacySql}" class="sapUiSmallMarginBegin" />
+                </HBox>
+                <Table id="result" visible="{= !!${/job} }" noDataText="{i18n>noData}" growing="true"
+                    growingThreshold="100" sticky="ColumnHeaders" autoPopinMode="true">
+                    <headerToolbar>
+                        <OverflowToolbar>
+                            <Title text="{i18n>result}" level="H2" />
+                            <ToolbarSpacer />
+                            <Text text="{parts: ['/job', 'texts>/revision'], formatter: '.summary'}" />
+                        </OverflowToolbar>
+                    </headerToolbar>
+                </Table>
+            </VBox>
+        </f:content>
+    </f:DynamicPage>
+</mvc:View>

@@ -1,0 +1,19 @@
+<core:FragmentDefinition
+    xmlns="sap.m"
+    xmlns:core="sap.ui.core"
+    xmlns:form="sap.ui.layout.form">
+    <Dialog title="{i18n>createTable}" contentWidth="32rem">
+        <content>
+            <form:SimpleForm editable="true" layout="ResponsiveGridLayout" labelSpanM="3" columnsM="1">
+                <Label text="{i18n>name}" required="true" />
+                <Input value="{dialog>/name}" maxLength="1024" placeholder="{i18n>nameRules}" />
+                <Label text="{i18n>schema}" required="true" />
+                <TextArea value="{dialog>/schema}" rows="6" width="100%" placeholder="id STRING, created TIMESTAMP" />
+            </form:SimpleForm>
+        </content>
+        <buttons>
+            <Button text="{i18n>save}" type="Emphasized" press=".onSave" />
+            <Button text="{i18n>cancel}" press=".onCloseDialog" />
+        </buttons>
+    </Dialog>
+</core:FragmentDefinition>
